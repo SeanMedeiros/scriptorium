@@ -15,7 +15,7 @@ Recorded in the running application: a 4-page PDF of the trial of Águeda Moniz
 (PT/TT/TSO-IL/28/6750, 1592) is recognised with Kraken and the TraPrInq model,
 corrected in the two-panel editor (with full revision history) and exported as TEI
 validated against the official schema. The transcription shown is the model output
-before the researcher's review. [Watch the video](docs/media/scriptorium-demo.mp4)
+before the researcher's review. [Watch the video](../../releases/latest)
 (MP4, 1080p, original soundtrack).
 
 > **Delivery status.** The platform is built in controlled phases (see
