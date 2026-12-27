@@ -59,6 +59,18 @@ application code. Manual registration of a local file remains available
 **Discover on Zenodo** searches records (e.g. `CATMuS`) and pre-checks each one; records
 without a Kraken model file (datasets, papers, YOLO weights…) are marked incompatible.
 
+![Model preview](images/model-preview.jpg)
+*Preview of a Zenodo record before installation.*
+
+![Download in progress](images/model-download.jpg)
+*Download progress, shown on the model card.*
+
+![Installation log](images/model-installation.jpg)
+*The installation log: download, checksum match and Kraken load test.*
+
+![Model versions](images/model-versions.jpg)
+*Several versions of CATMuS Medieval installed; Activate pins or rolls back the default version.*
+
 ## Adding another Kraken model from Zenodo — no code change
 
 Any Kraken-compatible model published on Zenodo can be added at run time; nothing in the source code
@@ -81,6 +93,9 @@ Models not on Zenodo: platform administrators use `python -m app.cli register-mo
 project members with the *train models* permission can upload a model file to their project
 (*Training & models → Upload model*), where it is scanned for malware, checksummed and validated by
 Kraken before use, and remains private to that project.
+
+![Discover on Zenodo](images/model-discovery.jpg)
+*Discovering CATMuS records on Zenodo; records without a Kraken model are marked incompatible.*
 
 ## Same operations through the REST API
 

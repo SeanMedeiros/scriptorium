@@ -15,6 +15,8 @@ All notable changes to SCRIPTORIUM are documented here. The format follows
 * Added contributing guidelines, security policy, code of conduct and GitHub issue and pull request
   templates.
 * Development reports gathered under a development record with an index.
+* Screenshots of the application in the README, the guides and a new screenshot tour
+  (`docs/screenshots.md`).
 
 ### Changed
 

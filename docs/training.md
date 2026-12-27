@@ -8,6 +8,9 @@
   (`python -m app.training.runner`), never on the recognition workers.
 * It uses Kraken's own training API (the same classes `ketos train` uses, Kraken 7.1.1).
 
+![Training and models tab](images/training-list.jpg)
+*The Training & models tab of a project: training jobs and institutional models.*
+
 ## Data
 
 A training job uses one evaluation dataset (project → Evaluation):
@@ -42,6 +45,9 @@ configuration and data manifest.
 Other kept checkpoints can be registered as further versions ("Register as version") or deleted to
 free disk space. Cancelling stops the process at the next batch; nothing is registered.
 
+![Training job page](images/training-job.jpg)
+*A finished training job: learning curve, checkpoints and the registered model.*
+
 ## Institutional models
 
 * Visible and usable only in the owner project (and listed only to its members); jobs elsewhere refuse
@@ -49,6 +55,9 @@ free disk space. Cancelling stops the process at the next batch; nothing is regi
 * Upload: project → Training & models → Upload model (`.mlmodel` or `.safetensors`). Kraken loads
   the file before use; a file of the wrong type is marked `incompatible` with the reason.
 * Weights download: project members with the export permission.
+
+![Institutional models](images/institutional-models.jpg)
+*Institutional models of a project, with publication packages.*
 
 ## Publication on Zenodo
 
