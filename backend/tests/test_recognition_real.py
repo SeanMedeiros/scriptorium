@@ -83,7 +83,7 @@ def _upload_sample(u, p, c, path: Path):
 
 def test_full_job_through_the_api_persists_traceable_outputs(make_user, traprinq, blla, db):
     path = sample_page()
-    u = make_user("paleographer@uc.pt")
+    u = make_user("paleographer@example.org")
     p = u.post(f"{API}/projects", json={"title": "Inquisição de Lisboa", "languages": ["por"]}).json()
     c = u.post(f"{API}/projects/{p['id']}/collections", json={"title": "Processos"}).json()
     doc = _upload_sample(u, p, c, path)
@@ -148,7 +148,7 @@ def test_full_job_through_the_api_persists_traceable_outputs(make_user, traprinq
 
 def test_genuine_processing_error_is_reported(make_user, traprinq, blla):
     """A blank sheet: Kraken finds no lines; the job fails with an explicit, stable error."""
-    u = make_user("errors@uc.pt")
+    u = make_user("errors@example.org")
     p = u.post(f"{API}/projects", json={"title": "Errors"}).json()
     c = u.post(f"{API}/projects/{p['id']}/collections", json={"title": "Blank"}).json()
     b = io.BytesIO()
@@ -175,7 +175,7 @@ def test_adjusted_segmentation_is_recognised_with_kraken_polygons(make_user, tra
     """Researcher adjusts the layout (drops spurious lines, keeps a hand-drawn baseline without
     polygon); Kraken computes the missing polygon and TraPrInq recognises the adjusted layout."""
     path = sample_page()
-    u = make_user("segeditor@uc.pt")
+    u = make_user("segeditor@example.org")
     p = u.post(f"{API}/projects", json={"title": "Seg"}).json()
     c = u.post(f"{API}/projects/{p['id']}/collections", json={"title": "C"}).json()
     page = _upload_sample(u, p, c, path)["pages"][0]

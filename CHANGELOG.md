@@ -16,6 +16,12 @@ All notable changes to SCRIPTORIUM are documented here. The format follows
   templates.
 * Development reports gathered under a development record with an index.
 
+### Changed
+
+* Test accounts and the test institution now use fictitious names and `example.org` addresses
+  (`frontend/e2e`, `backend/tests`), replacing names and domains that resembled real people and
+  institutions. The documentation screenshots were updated to match.
+
 ### Fixed
 
 * Package metadata declared the wrong licence (`backend/pyproject.toml`); it now states Apache-2.0,

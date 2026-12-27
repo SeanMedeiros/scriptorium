@@ -12,7 +12,7 @@ const shot = (page: Page, name: string) => page.screenshot({ path: path.join(SHO
 
 async function login(page: Page) {
   await page.goto("/login");
-  await page.getByLabel("E-mail address").fill("mhc@uc.pt");
+  await page.getByLabel("E-mail address").fill("joana@example.org");
   await page.getByLabel("Password").fill(PW);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);

@@ -32,7 +32,7 @@ HTR = ["q̄ a dita pessoa", "dixe {que} nam", "sabia"]  # fixture texts (one con
 
 @pytest.fixture
 def ws(make_user, db):
-    pi = make_user("pi@uc.pt", "PI")
+    pi = make_user("pi@example.org", "PI")
     p = pi.post(f"{API}/projects", json={"title": "Edição"}).json()
     c = pi.post(f"{API}/projects/{p['id']}/collections", json={"title": "C"}).json()
     b = io.BytesIO()
@@ -117,7 +117,7 @@ def test_edit_creates_revision_keeps_original_and_applies_unicode_policy(ws, db)
 
 def test_concurrent_edit_is_detected(ws, make_user):
     pi, t = ws["pi"], ws["t"]
-    ed = make_user("editor@uc.pt", "Editor")
+    ed = make_user("editor@example.org", "Editor")
     pi.put(f"{API}/projects/{ws['project']['id']}/members", json={"email": ed.email, "role": "transcription_editor"})
     l1 = _line(t, 1)
     v0 = l1["current"]["version_id"]
@@ -167,8 +167,8 @@ def test_history_point_in_time_and_restore(ws):
 
 def test_review_requires_reviewer_permission_and_is_reset_by_edits(ws, make_user):
     pi, t = ws["pi"], ws["t"]
-    ed = make_user("ed@uc.pt", "Ed")
-    rv = make_user("rev@uc.pt", "Rev")
+    ed = make_user("ed@example.org", "Ed")
+    rv = make_user("rev@example.org", "Rev")
     pi.put(f"{API}/projects/{ws['project']['id']}/members", json={"email": ed.email, "role": "transcription_editor"})
     pi.put(f"{API}/projects/{ws['project']['id']}/members", json={"email": rv.email, "role": "reviewer"})
     l2 = _line(t, 2)
@@ -186,12 +186,12 @@ def test_review_requires_reviewer_permission_and_is_reset_by_edits(ws, make_user
 
 def test_read_only_and_outsiders(ws, make_user):
     pi, t = ws["pi"], ws["t"]
-    ro = make_user("ro@uc.pt")
+    ro = make_user("ro@example.org")
     pi.put(f"{API}/projects/{ws['project']['id']}/members", json={"email": ro.email, "role": "read_only"})
     assert ro.get(f"{API}/transcriptions/{t['id']}").status_code == 200
     l0 = _line(t, 0)
     assert ro.post(f"{API}/transcriptions/{t['id']}/revisions", json={"changes": [{"line_id": l0["line_id"], "expected_version_id": l0["current"]["version_id"], "text": "x"}]}).status_code == 403
-    out = make_user("out@uc.pt")
+    out = make_user("out@example.org")
     assert out.get(f"{API}/transcriptions/{t['id']}").status_code == 404
 
 

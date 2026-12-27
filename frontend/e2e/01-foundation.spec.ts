@@ -24,7 +24,7 @@ test.describe.serial("Phase 1 — foundation", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/login$/);
     await shot(page, "01-login");
-    await register(page, "Maria Helena Coelho", "mhc@uc.pt");
+    await register(page, "Joana Exemplo", "joana@example.org");
     const stats = page.getByTestId("dashboard-stats");
     await expect(stats).toContainText("Research projects");
     await expect(stats).toContainText("0");
@@ -37,29 +37,29 @@ test.describe.serial("Phase 1 — foundation", () => {
 
   test("admin creates an institution, a project and a collection", async ({ page }) => {
     await page.goto("/login");
-    await page.getByLabel("E-mail address").fill("mhc@uc.pt");
+    await page.getByLabel("E-mail address").fill("joana@example.org");
     await page.getByLabel("Password").fill(PW);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
 
     await page.getByRole("link", { name: "Institutions" }).click();
     await page.getByRole("button", { name: "New institution" }).click();
-    await page.getByLabel("Name").fill("Arquivo da Universidade de Coimbra");
+    await page.getByLabel("Name").fill("Arquivo Histórico Exemplo");
     await page.getByLabel("Identifier (slug)").fill("auc");
     await page.getByLabel(/Country/).fill("PT");
     await page.getByRole("button", { name: "Create" }).click();
-    await expect(page.getByRole("heading", { name: "Arquivo da Universidade de Coimbra" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Arquivo Histórico Exemplo" })).toBeVisible();
     // The platform admin adds themself as institution administrator.
-    await page.getByLabel("E-mail address").fill("mhc@uc.pt");
+    await page.getByLabel("E-mail address").fill("joana@example.org");
     await page.getByLabel("Role").selectOption("institution_admin");
     await page.getByRole("button", { name: "Add member" }).click();
-    await expect(page.getByRole("cell", { name: "mhc@uc.pt" })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "joana@example.org" })).toBeVisible();
     await shot(page, "03-institution");
 
     await page.getByRole("link", { name: "Projects" }).click();
     await page.getByRole("button", { name: "New project" }).click();
     await page.getByLabel("Title").fill("Processos da Inquisição de Coimbra");
-    await page.getByLabel("Institution").selectOption({ label: "Arquivo da Universidade de Coimbra" });
+    await page.getByLabel("Institution").selectOption({ label: "Arquivo Histórico Exemplo" });
     await page.getByLabel(/Description/).fill("Transcrição de processos inquisitoriais, séculos XVI–XVIII.");
     await page.getByLabel(/Languages/).fill("por, lat");
     await page.getByLabel("From (year)").fill("1541");
@@ -93,7 +93,7 @@ test.describe.serial("Phase 1 — foundation", () => {
 
   test("session survives a page reload (HttpOnly refresh cookie) and logout ends it", async ({ page }) => {
     await page.goto("/login");
-    await page.getByLabel("E-mail address").fill("mhc@uc.pt");
+    await page.getByLabel("E-mail address").fill("joana@example.org");
     await page.getByLabel("Password").fill(PW);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
@@ -113,7 +113,7 @@ test.describe.serial("Phase 1 — foundation", () => {
     await page.goto("/login");
     await page.getByRole("button", { name: "pt" }).click();
     await expect(page.getByRole("heading", { name: "Entrar no Scriptorium" })).toBeVisible();
-    await page.getByLabel("Endereço de e-mail").fill("mhc@uc.pt");
+    await page.getByLabel("Endereço de e-mail").fill("joana@example.org");
     await page.getByLabel("Palavra-passe").fill(PW);
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
@@ -128,7 +128,7 @@ test.describe.serial("Phase 1 — foundation", () => {
   });
 
   test("a second researcher cannot see another institution's project", async ({ page }) => {
-    await register(page, "Jean Dupont", "jean@ens.fr");
+    await register(page, "Jean Dupont", "jean@example.org");
     await expect(page.getByRole("link", { name: "Users" })).toHaveCount(0);
     await page.goto(projectUrl);
     await expect(page.getByText("Not found, or you do not have access.")).toBeVisible();
@@ -141,7 +141,7 @@ test.describe.serial("Phase 1 — foundation", () => {
     const outbox = process.env.E2E_OUTBOX!;
     const before = new Set(fs.existsSync(outbox) ? fs.readdirSync(outbox) : []);
     await page.goto("/forgot-password");
-    await page.getByLabel("E-mail address").fill("jean@ens.fr");
+    await page.getByLabel("E-mail address").fill("jean@example.org");
     await page.getByRole("button", { name: "Send reset link" }).click();
     await expect(page.getByText(/a reset link has been sent/)).toBeVisible();
     const mail = fs.readdirSync(outbox).find((f) => !before.has(f))!;
@@ -152,7 +152,7 @@ test.describe.serial("Phase 1 — foundation", () => {
     await page.getByRole("button", { name: "Set new password" }).click();
     await expect(page.getByText("Your password has been changed")).toBeVisible();
     await page.goto("/login");
-    await page.getByLabel("E-mail address").fill("jean@ens.fr");
+    await page.getByLabel("E-mail address").fill("jean@example.org");
     await page.getByLabel("Password").fill("Une-nouvelle-phrase-secrete-1");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
@@ -160,7 +160,7 @@ test.describe.serial("Phase 1 — foundation", () => {
 
   test("audit log page shows the append-only trail", async ({ page }) => {
     await page.goto("/login");
-    await page.getByLabel("E-mail address").fill("mhc@uc.pt");
+    await page.getByLabel("E-mail address").fill("joana@example.org");
     await page.getByLabel("Password").fill(PW);
     await page.getByRole("button", { name: "Sign in" }).click();
     await page.getByRole("link", { name: "Audit log" }).click();

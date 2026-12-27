@@ -26,5 +26,8 @@ Notes on reading the reports:
 * They describe the build environment as it was at the time, including network restrictions that
   affected what could be verified there (for example, building container images). The current
   limitations are listed in the [README](../../README.md#project-status).
-* The screenshots were taken with test accounts and sample data. Archival references point to
+* The screenshots were taken with test accounts and sample data. The test accounts' names, e-mail
+  addresses and institution were later replaced in the images with fictitious ones (Joana Exemplo,
+  `example.org`, Arquivo Histórico Exemplo), matching the current test suites; nothing else in the
+  screenshots was changed. Archival references point to
   publicly available digitised documents.
