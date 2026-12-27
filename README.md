@@ -16,6 +16,7 @@ synchronised editor, measure accuracy against ground truth and publish standard,
 
 [Documentation](docs/README.md) ·
 [Getting started](docs/getting-started.md) ·
+[Demo](#demo) ·
 [Screenshots](docs/screenshots.md) ·
 [Researcher guide](docs/researcher-guide.md) ·
 [Deployment](docs/deployment.md) ·
@@ -26,7 +27,14 @@ synchronised editor, measure accuracy against ground truth and publish standard,
 
 ---
 
-![The transcription workspace: page image with line polygons on the left, recognised lines with editorial markup on the right](docs/images/workspace.jpg)
+## Demo
+
+https://github.com/user-attachments/assets/52dc3d1b-f18c-4e13-9ad3-f86f2b6a33ea
+
+<sub>One minute, with a soundtrack (unmute the player). A four-page Inquisition trial of 1592 (Águeda Moniz, PT/TT/TSO-IL/28/6750)
+is recognised with the TraPrInq model, corrected in the editor and exported as schema-validated TEI.
+The text shown is the model output before review. If the player does not load,
+[download the video (MP4, 1080p, 9 MB)](https://github.com/SeanMedeiros/scriptorium/raw/main/docs/media/scriptorium-demo.mp4).</sub>
 
 ## Why SCRIPTORIUM
 
@@ -45,15 +53,9 @@ cited. SCRIPTORIUM treats every machine reading as a research record:
 * **Your documents stay with you.** Recognition runs on your own Kraken workers. Nothing is sent to
   third-party AI services.
 
-## Demo
-
-https://github.com/user-attachments/assets/52dc3d1b-f18c-4e13-9ad3-f86f2b6a33ea
-
-A four-page Inquisition trial of 1592 (Águeda Moniz, PT/TT/TSO-IL/28/6750) recognised with the
-TraPrInq model, corrected in the editor and exported as schema-validated TEI. The text shown is the
-model output before review.
-
 ## Features
+
+![The transcription workspace: page image with line polygons on the left, recognised lines with editorial markup on the right](docs/images/workspace.jpg)
 
 | Area | What you get |
 |---|---|
