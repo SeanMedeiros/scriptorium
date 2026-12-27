@@ -1,0 +1,23 @@
+name: Model suggestion
+description: Propose a Kraken-compatible model for the recommended catalogue.
+labels: [model]
+body:
+  - type: input
+    id: doi
+    attributes:
+      label: Zenodo DOI
+      placeholder: 10.5281/zenodo.…
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Languages, scripts, period, document types and transcription conventions documented by the authors.
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: Experience with SCRIPTORIUM
+      description: Did it install and validate? Do you have CER/WER measured against ground truth?

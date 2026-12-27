@@ -219,7 +219,7 @@ def test_ground_truth_rows_are_immutable_and_withdrawal_is_recorded(ws, db):  # 
 
 
 def test_ground_truth_curation_requires_review_permission(ws, make_user):  # noqa: F811
-    ed = make_user("editor@uc.pt", "Ed")
+    ed = make_user("editor@example.org", "Ed")
     ws["pi"].put(f"{API}/projects/{ws['project']['id']}/members", json={"email": ed.email, "role": "transcription_editor"})
     assert ed.post(f"{API}/projects/{ws['project']['id']}/evaluation-datasets", json={"name": "X"}).status_code == 403
     assert ed.get(f"{API}/projects/{ws['project']['id']}/evaluation-datasets").status_code == 200
@@ -336,7 +336,7 @@ def test_provenance_and_report_are_complete_and_permissioned(ws, make_user):  # 
     assert rep["contributors"][0]["name"] == "PI" and rep["contributors"][0]["lines_changed"] == 3
     csv = pi.get(f"{API}/projects/{p['id']}/report?format=csv")
     assert csv.headers["content-type"].startswith("text/csv") and "contributors,PI" in csv.text
-    ro = make_user("reader@uc.pt", "Reader")
+    ro = make_user("reader@example.org", "Reader")
     pi.put(f"{API}/projects/{p['id']}/members", json={"email": ro.email, "role": "read_only"})
     assert ro.get(f"{API}/transcriptions/{t['id']}/provenance").status_code == 200
     assert ro.get(f"{API}/transcriptions/{t['id']}/export?format=txt").status_code == 403

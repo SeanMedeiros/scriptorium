@@ -102,3 +102,7 @@ line and **Create combined transcription**: every line remembers which model it 
 * **Evaluation → Error analysis**: most frequent character substitutions, CER by line length, and a
   reliability diagram comparing model confidence with measured accuracy.
 * Document page → **IIIF manifest**: the pages with their transcription for IIIF viewers.
+
+---
+
+[← Documentation index](README.md)

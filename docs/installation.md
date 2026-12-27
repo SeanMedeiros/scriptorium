@@ -1,5 +1,10 @@
 # Installation
 
+This page covers a native installation for development and evaluation. For institutional
+deployment use [Docker Compose](deployment.md); for contributor workflows see the
+[development guide](development.md). Every setting is listed in the
+[configuration reference](configuration.md).
+
 ## 1. Local development (native services)
 
 Verified on Ubuntu 24.04 (2 vCPU, 8 GB RAM, no GPU).
@@ -86,9 +91,9 @@ Services: `postgres`, `redis`, `minio`, `clamav`, `migrate` (one-shot Alembic), 
 optional `proxy` (Caddy, `--profile tls`). Named volumes hold all persistent data. The full
 production procedure is in [deployment.md](deployment.md).
 
-> **Verification status:** the Compose file is validated (`docker compose config`),
-> but the images could not be built in the development environment because Docker Hub
-> is blocked there. Build and smoke-test them in your infrastructure before production.
+> **Before production:** the Compose file is validated with `docker compose config`, but the
+> container images are not yet built by continuous integration. Build and smoke-test them in your
+> infrastructure (see the [pre-production checklist](deployment.md#6-pre-production-checklist)).
 
 GPU workers: build `deploy/Dockerfile.worker` with
 `--build-arg TORCH_INDEX=https://download.pytorch.org/whl/cu126` and expose the GPU to the
@@ -118,8 +123,16 @@ scripts/test-all.sh
 
 ## 4. Network access required
 
-| Host | Used for | Phase |
+| Host | Used for | When |
 |---|---|---|
-| pypi.org, files.pythonhosted.org | Python packages | install |
-| registry.npmjs.org | Node packages | install |
-| zenodo.org | model metadata and model files | 3 |
+| pypi.org, files.pythonhosted.org | Python packages | installation |
+| registry.npmjs.org | Node packages | installation |
+| zenodo.org | model metadata and model files | model installation and update checks |
+| database.clamav.net | ClamAV signature updates (freshclam) | at run time, when malware scanning is enabled |
+| your SMTP server | invitations and password resets | at run time (production) |
+
+Recognition and training run entirely offline once models are installed.
+
+---
+
+[← Documentation index](README.md)

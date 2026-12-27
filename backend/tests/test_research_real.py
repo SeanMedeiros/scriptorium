@@ -19,7 +19,7 @@ NAME = "PT-TT-TSO-IL-28-7926_m0052"
 
 def _setup(make_user):
     path = sample_page(NAME)
-    u = make_user("avaliacao@uc.pt", "Avaliadora")
+    u = make_user("avaliacao@example.org", "Avaliadora")
     p = u.post(f"{API}/projects", json={"title": "Avaliação HTR", "languages": ["por"]}).json()
     c = u.post(f"{API}/projects/{p['id']}/collections", json={"title": "Validação TraPrInq"}).json()
     r = u.post(f"{API}/projects/{p['id']}/collections/{c['id']}/documents",

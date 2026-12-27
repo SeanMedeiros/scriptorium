@@ -90,7 +90,7 @@ passwords; sessions remain valid only if `SCRIPTORIUM_SECRET_KEY` is unchanged.
 | Database lost | Full restore from the latest set. Changes after that set are lost — schedule backups to match the acceptable data loss (RPO). |
 | Accidental deletion of a document | Restore the set into a separate database and storage, export the document from there, re-import it. Deleted documents' files are kept for `SCRIPTORIUM_ORPHAN_GRACE_DAYS` (default 7) before the retention run removes them. |
 
-## Evidence (Phase 7)
+## Verification evidence
 
 `docs/evidence/phase7/backup-run.json`, `restore-run.txt` and `restored-api-check.txt` record a real
 round trip of the end-to-end test installation (13 objects, 211 MB, 5 model files, 10 image assets):
@@ -98,3 +98,7 @@ tamper detection, restore into a new database (fingerprint identical), refusal o
 target, and the API serving the restored data with every page image re-verified by SHA-256.
 `tests/test_phase7.py::test_backup_restore_round_trip_is_verified_and_tamper_evident` repeats the
 round trip in the automated suite.
+
+---
+
+[← Documentation index](README.md)

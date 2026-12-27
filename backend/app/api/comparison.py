@@ -1,4 +1,4 @@
-"""Model benchmarking laboratory (master prompt §12).
+"""Model benchmarking laboratory.
 
 All models of a comparison recognise the same page image on the same segmentation, so their
 outputs are line-aligned. Differences between models are reported as normalised edit distances

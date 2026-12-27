@@ -1,6 +1,6 @@
 # Performance
 
-All figures were measured in the Phase 7 build environment: **2 vCPU, 7.8 GB RAM, no GPU**,
+All figures were measured for release 0.1.0 on a reference machine with **2 vCPU, 7.8 GB RAM, no GPU**,
 PostgreSQL 16 and Redis on the same host, and the load generator running on the same 2 vCPUs as the
 API. Absolute numbers on institutional hardware will be higher; the relative findings carry over.
 Raw outputs are in `docs/evidence/phase7/`.
@@ -17,12 +17,12 @@ TraPrInq validation set (1280×2179 to 1879×2685 px), two torch threads, model 
 | Line recognition (TraPrInq) | 13.0 s (2.4 lines/s) |
 | **Total** | **36.3 s → ≈ 99 pages/hour per CPU worker** |
 
-The first page after a worker starts also pays model loading (≈ +1 s here, larger for big models).
+The first page after a worker starts also pays model loading (≈ +1 s on the reference machine, larger for big models).
 Segmentation dominates on CPU; it can be skipped when re-recognising a page with another model
 (the benchmarking laboratory reuses the stored segmentation: CATMuS jobs on an existing
 segmentation took ≈ 5 s in the E2E run). Throughput scales with recognition workers
 (`worker` service replicas, each `--concurrency 1`, ≈ 2 GB RAM each) and with a GPU
-(`SCRIPTORIUM_RECOGNITION_DEVICE=gpu`). Fine-tuning (Phase 6) measured 91–110 s for the E2E training
+(`SCRIPTORIUM_RECOGNITION_DEVICE=gpu`). Fine-tuning measured 91–110 s for the E2E training
 set with a 2.1 GB peak.
 
 ## 2. API latency under load
@@ -77,7 +77,7 @@ proxy for larger reading rooms.
 
 Uploads stream to a spooled temporary file with the size limit enforced while reading, are scanned
 by clamd and stored without loading the whole file in memory; page extraction runs on the worker,
-so a large PDF never blocks API requests (Phase 2). Configure `client_max_body_size`/`request_body`
+so a large PDF never blocks API requests. Configure `client_max_body_size`/`request_body`
 in the reverse proxy to at least `SCRIPTORIUM_MAX_UPLOAD_BYTES` (512 MB by default).
 
 ## Reproducing
@@ -90,3 +90,7 @@ SCRIPTORIUM_DATABASE_URL=…scriptorium_perf uvicorn app.main:app --workers 2 --
 python scripts/perf/load_test.py --base http://127.0.0.1:8003 --email … --password … --users 20 --seconds 60
 python scripts/perf/recognition_bench.py var/models/<sha>/traprinq.mlmodel var/samples/traprinq-val/*.jpg
 ```
+
+---
+
+[← Documentation index](README.md)

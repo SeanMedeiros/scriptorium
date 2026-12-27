@@ -26,3 +26,7 @@
 | palaeography | `describing` |
 
 Resolved annotations carry `modified` and an extension property `status: "resolved"`.
+
+---
+
+[← Documentation index](README.md)

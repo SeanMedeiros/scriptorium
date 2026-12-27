@@ -1,7 +1,7 @@
 # Recognition models — administrator guide
 
-Status: Phase 3. Models are installed from Zenodo through the web interface or the REST API,
-without changing application code. Manual registration of a local file remains available
+Models are installed from Zenodo through the web interface or the REST API, without changing
+application code. Manual registration of a local file remains available
 (command line) for models that are not on Zenodo.
 
 ## Principles
@@ -14,7 +14,7 @@ without changing application code. Manual registration of a local file remains a
   the Zenodo record; a mismatch fails the installation. Files are stored read-only under
   `SCRIPTORIUM_MODEL_DIR/<sha256>/<file>`; the SHA-256 is re-checked before every load.
 * **Validated means loaded.** Status `validated` is set only after the installed Kraken
-  (7.1.1 here) loaded the file and it declared the expected task (recognition/segmentation).
+  (7.1.1 in this release) loaded the file and it declared the expected task (recognition/segmentation).
 * **No invented metadata.** Facts come from the Zenodo record or the model card published in it
   (htrmopo v0 `metadata.json` / v1 `README.md`, validated against htrmopo's JSON schemas).
   Accuracy figures are shown as *reported by the authors*. Attributes entered by administrators
@@ -113,7 +113,10 @@ The API (preview, discovery) and the `models` worker queue (downloads) need HTTP
 `SCRIPTORIUM_ZENODO_TOKEN` to raise the limits. `SCRIPTORIUM_ZENODO_API_URL` allows an
 institutional mirror.
 
-## Verified in the development environment (2026-11-17)
+## Tested model versions
+
+These versions were installed, verified and validated with Kraken 7.1.1 for release 0.1.0
+(2026-11-17):
 
 | Model | Record | Licence | File checksum (Zenodo) | Result |
 |---|---|---|---|---|
@@ -121,3 +124,7 @@ institutional mirror.
 | CATMuS Medieval 1.6.2 | 10.5281/zenodo.21488839 (latest of concept 10066218) | CC-BY-4.0 | md5:326a6ea6…e495 | validated; same binary as 1.6.0 |
 | CATMuS Medieval 1.6.0 | 10.5281/zenodo.15030337 | CC-BY-4.0 | md5:326a6ea6…e495 | validated; flagged identical binary |
 | CATMuS Medieval 1.5.0 | 10.5281/zenodo.12743230 | CC-BY-4.0 | md5:02bb2e4e…dc5a4 | validated; used for rollback tests |
+
+---
+
+[← Documentation index](README.md)

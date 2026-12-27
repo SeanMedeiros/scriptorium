@@ -1,4 +1,4 @@
-"""Institutional and project reporting (master prompt §5 phase "institutional reporting", §16).
+"""Institutional and project reporting.
 
 Every figure is computed from database rows at request time. Error rates appear only where
 ground-truth evaluation results exist, always with their methodology.

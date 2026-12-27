@@ -105,7 +105,7 @@ session survives page reload; localisation PT/FR.
 * S3/MinIO backend verified only against an in-process mock (`moto`, test marked
   `fixture_only`), not a real MinIO server.
 * SMTP delivery path not exercised (file outbox used in tests).
-* No institutional SSO (SAML/OIDC) yet; not in the master prompt's mandatory list, noted
+* No institutional SSO (SAML/OIDC) yet; not in the specification's mandatory list, noted
   as a likely institutional requirement.
 * Frontend dashboard shows Phase 1 metrics only; document/page/line/job/model counts arrive
   with their modules.

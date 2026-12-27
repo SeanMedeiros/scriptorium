@@ -1,4 +1,4 @@
-"""Ground-truth datasets, evaluation runs and CER/WER results (master prompt §11)."""
+"""Ground-truth datasets, evaluation runs and CER/WER results."""
 from __future__ import annotations
 
 import uuid

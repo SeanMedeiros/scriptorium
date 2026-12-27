@@ -22,7 +22,7 @@ SPLITS = {"PT-TT-TSO-IL-28-687_m0019": "train", "PT-TT-TSO-IL-28-12193_m0197": "
 
 @pytest.fixture
 def training_project(make_user, traprinq, blla):
-    u = make_user("pi.treino@uc.pt", "Investigadora Principal")
+    u = make_user("pi.treino@example.org", "Investigadora Principal")
     p = u.post(f"{API}/projects", json={"title": "Afinação TraPrInq", "languages": ["por"]}).json()
     c = u.post(f"{API}/projects/{p['id']}/collections", json={"title": "Inquisição"}).json()
     ds = u.post(f"{API}/projects/{p['id']}/evaluation-datasets", json={"name": "Treino"}).json()
@@ -90,7 +90,7 @@ def test_real_fine_tuning_registers_a_validated_institutional_model(training_pro
     pub = u.post(f"{API}/institutional-models/{mv['id']}/publications", json={
         "title": "TraPrInq fine-tuned on Coimbra Inquisition records",
         "description": "Kraken recognition model fine-tuned from TraPrInq V1 on SCRIPTORIUM ground truth.",
-        "authors": [{"name": "Investigadora Principal", "affiliation": "Universidade de Coimbra"}],
+        "authors": [{"name": "Investigadora Principal", "affiliation": "Instituto Exemplo"}],
         "license_id": "cc-by-4.0", "keywords": ["Portuguese", "Inquisition"]}).json()
     ap = u.post(f"{API}/model-publications/{pub['id']}/approve", json={"statement": "All listed authors approved publication."})
     assert ap.status_code == 200, ap.text
@@ -115,7 +115,7 @@ def test_training_request_validation(training_project, traprinq, make_user):
     empty = u.post(f"{API}/projects/{p['id']}/evaluation-datasets", json={"name": "Empty"}).json()
     r = u.post(f"{API}/projects/{p['id']}/training-jobs", json={**base, "dataset_id": empty["id"]})
     assert r.status_code == 422 and r.json()["error"]["code"] == "no_training_data"
-    ro = make_user("leitor@uc.pt")
+    ro = make_user("leitor@example.org")
     u.put(f"{API}/projects/{p['id']}/members", json={"email": ro.email, "role": "transcription_editor"})
     assert ro.post(f"{API}/projects/{p['id']}/training-jobs", json=base).status_code == 403
     assert ro.get(f"{API}/projects/{p['id']}/training-jobs").status_code == 200

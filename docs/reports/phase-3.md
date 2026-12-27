@@ -14,7 +14,7 @@ Date: 2026-11-17 · Status: **DELIVERED** · Schema revision: `6f9c7603f2aa`
 | Version management | Active version per model, pinning, rollback, update check (daily + on demand), identical-binary detection |
 | Validate actual model loading | Status `validated` only after Kraken 7.1.1 loads the file and it declares the expected task |
 
-Also delivered (master prompt §6–7): licence display and mandatory acceptance (recorded with
+Also delivered: licence display and mandatory acceptance (recorded with
 user and time), model cards validated against htrmopo's schemas, source-reported accuracy
 labelled as such, Unicode normalisation extracted only from an explicit statement in the
 record (quote stored), administrator curation kept separate from source facts, and a

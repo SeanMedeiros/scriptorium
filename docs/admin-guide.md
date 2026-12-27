@@ -114,3 +114,7 @@ Details: [models.md](models.md) and [training.md](training.md).
   status, validated models, storage used, line review status, CER/WER from stored evaluations only.
 * **Project report** (*Project → Report*, JSON/CSV) and **institution report**
   (`GET /api/v1/institutions/{id}/report`, institution administrators).
+
+---
+
+[← Documentation index](README.md)

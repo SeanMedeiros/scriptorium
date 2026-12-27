@@ -1,4 +1,4 @@
-"""Ground-truth datasets, evaluation runs and aggregation (master prompt §11)."""
+"""Ground-truth datasets, evaluation runs and aggregation."""
 from __future__ import annotations
 
 import hashlib
@@ -108,7 +108,7 @@ def add_from_transcription(db, dataset: EvaluationDataset, tx: Transcription, sp
     not_reviewed = [ln.order_index + 1 for ln in lines if ln.id not in cur or cur[ln.id].status != LineStatus.REVIEWED]
     if not_reviewed:
         # Unreviewed lines are still the model's own output: using them as reference would compare
-        # the model with itself (master prompt §11).
+        # the model with itself.
         raise ApiError(409, "ground_truth_not_reviewed",
                        f"{len(not_reviewed)} line(s) are not marked reviewed; only fully reviewed transcriptions can become ground truth",
                        details={"lines": not_reviewed[:200], "count": len(not_reviewed)})

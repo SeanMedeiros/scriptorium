@@ -1,4 +1,4 @@
-"""Character and word error rates against ground truth (master prompt §11).
+"""Character and word error rates against ground truth.
 
 Methodology (version ``scriptorium-metrics/1``), applied identically to reference and hypothesis:
 

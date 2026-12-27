@@ -1,4 +1,4 @@
-"""Model training (Phase 6, master prompt §14).
+"""Model training.
 
 A training job fine-tunes (or trains from scratch) a Kraken recognition model on the
 ground-truth pages of one evaluation dataset:

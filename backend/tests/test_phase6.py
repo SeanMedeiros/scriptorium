@@ -45,7 +45,7 @@ def test_manual_model_upload_is_validated_by_kraken_and_scoped(ws, make_user, ca
     r = out.post(f"{API}/projects/{op['id']}/recognition-jobs", json={"page_ids": [ws["page"]["id"]], "recognition_model_version_id": mv["id"]})
     assert r.status_code in (404, 422)
     assert any(m["id"] == mv["id"] for m in pi.get(f"{API}/models?project_id={p['id']}&usable=true").json())
-    ed = make_user("ed@uc.pt")
+    ed = make_user("ed@example.org")
     pi.put(f"{API}/projects/{p['id']}/members", json={"email": ed.email, "role": "transcription_editor"})
     assert ed.post(f"{API}/projects/{p['id']}/institutional-models", data={"name": "x model", "version": "1"},
                    files={"file": ("m.mlmodel", src, "application/octet-stream")}).status_code == 403
@@ -71,7 +71,7 @@ def test_annotation_management_and_w3c_export(ws, make_user):  # noqa: F811
     assert sel["type"] == "FragmentSelector" and sel["value"] == "xywh=50,60,900,50"
     assert items["questioning"]["body"] == {"type": "TextualBody", "value": "q̄ = que?", "format": "text/plain"}
     assert items["commenting"]["target"].endswith("/iiif/canvas/p1")
-    ro = make_user("ro@uc.pt")
+    ro = make_user("ro@example.org")
     pi.put(f"{API}/projects/{p['id']}/members", json={"email": ro.email, "role": "read_only"})
     assert ro.get(f"{API}/projects/{p['id']}/annotations").status_code == 200
     assert ro.get(f"{API}/projects/{p['id']}/annotations/w3c").status_code == 403

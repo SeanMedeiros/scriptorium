@@ -1,119 +1,198 @@
-# SCRIPTORIUM — Historical Document Intelligence Platform
+<div align="center">
+
+# SCRIPTORIUM
+
+**Historical Document Intelligence Platform**
+
+Transcribe historical manuscripts and printed documents with Kraken HTR/OCR, correct them in a
+synchronised editor, measure accuracy against ground truth and publish standard, traceable editions.
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24371825.svg)](https://doi.org/10.5281/zenodo.24371825)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/SeanMedeiros/scriptorium)](https://github.com/SeanMedeiros/scriptorium/releases)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Kraken 7.1.1](https://img.shields.io/badge/Kraken-7.1.1-4b3f72)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 
-Research platform for transcribing historical manuscripts and printed documents with
-Kraken HTR/OCR, human correction, scientific provenance and standard exports
-(ALTO, PAGE, TEI, hOCR).
+[Documentation](docs/README.md) ·
+[Getting started](docs/getting-started.md) ·
+[Researcher guide](docs/researcher-guide.md) ·
+[Deployment](docs/deployment.md) ·
+[REST API](docs/api.md) ·
+[Cite](#citation)
 
-### Demo (1 min)
+</div>
 
-[![SCRIPTORIUM demo: recognising and correcting a 1592 Inquisition trial](docs/media/scriptorium-demo-poster.jpg)](docs/media/scriptorium-demo.mp4)
+---
 
-Recorded in the running application: a 4-page PDF of the trial of Águeda Moniz
-(PT/TT/TSO-IL/28/6750, 1592) is recognised with Kraken and the TraPrInq model,
-corrected in the two-panel editor (with full revision history) and exported as TEI
-validated against the official schema. The transcription shown is the model output
-before the researcher's review. [Watch the video](../../releases/latest)
-(MP4, 1080p, original soundtrack).
+![The transcription workspace: page image with line polygons on the left, recognised lines with editorial markup on the right](docs/images/workspace.jpg)
 
-> **Delivery status.** The platform is built in controlled phases (see
-> `docs/reports/`). Only features listed as *verified* in the latest phase report
-> are operational. Nothing in the interface simulates a feature that does not
-> exist yet; pending modules are shown as such.
+## Why SCRIPTORIUM
 
-| Phase | Scope | Status |
+Automatic transcription is only useful to historians if its output can be checked, corrected and
+cited. SCRIPTORIUM treats every machine reading as a research record:
+
+* **The original recognition is never overwritten.** Corrections, editorial normalisation and notes
+  are stored as separate layers with a complete, immutable revision history.
+* **Every line is linked to the image.** Select a line and its polygon is highlighted on the page,
+  and the reverse.
+* **Models are cited sources.** Recognition models are installed from their Zenodo records with
+  authors, licence and checksum verified, and every transcription records which model, version and
+  Kraken release produced it.
+* **Accuracy is measured, not claimed.** CER and WER are computed only against ground truth that the
+  researcher provides, with a documented methodology.
+* **Your documents stay with you.** Recognition runs on your own Kraken workers. Nothing is sent to
+  third-party AI services.
+
+## Demo
+
+https://github.com/user-attachments/assets/52dc3d1b-f18c-4e13-9ad3-f86f2b6a33ea
+
+A four-page Inquisition trial of 1592 (Águeda Moniz, PT/TT/TSO-IL/28/6750) recognised with the
+TraPrInq model, corrected in the editor and exported as schema-validated TEI. The text shown is the
+model output before review.
+
+## Features
+
+| Area | What you get |
+|---|---|
+| **Ingestion** | PNG, JPEG, TIFF and multi-page PDF; originals kept byte for byte (SHA-256); Dublin Core metadata, archival references, provenance; malware scanning before storage |
+| **Recognition** | Kraken 7.1.1 baseline segmentation and line recognition; reproducible preprocessing; background job queue with progress, cancel, retry and crash recovery; GPU optional |
+| **Model registry** | install any Kraken model from a Zenodo DOI without code changes; licence review, checksum verification, load test; version pinning and rollback; recommendations from verified metadata |
+| **Transcription workspace** | two-panel synchronised editor; editorial markup for uncertain, illegible, added, deleted, abbreviated and superscript text; configurable transcription policies and Unicode normalisation; autosave, undo/redo, conflict detection; layout editing |
+| **Quality control** | ground-truth datasets with train / validation / test splits and leakage checks; CER, WER and accuracies by model, document, period, language and more; error analysis |
+| **Model comparison** | run several models on the same page and segmentation; line-by-line differences; build a combined transcription that remembers where each line came from |
+| **Exports** | TEI P5, ALTO 4.4, PAGE 2019, hOCR, TXT, JSON, DOCX, PDF; XML validated against official schemas; batch ZIPs with checksummed manifests; IIIF Presentation 3.0; W3C Web Annotations |
+| **Fine-tuning** | Kraken training on your ground truth, checkpoints and learning curves, institutional models, Zenodo-ready publication packages after PI approval |
+| **Governance** | institutions, projects and seven roles; institution-level data isolation; append-only audit log; storage policies and retention; backup and verified restore |
+| **Interface** | English, Portuguese and French; keyboard navigation; self-hosted OpenAPI documentation |
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/model-comparison.jpg" alt="Model comparison: TraPrInq and CATMuS outputs against ground truth, line by line"><br><sub><b>Model comparison.</b> Same image and segmentation for every model; CER against ground truth.</sub></td>
+<td width="50%"><img src="docs/images/model-installation.jpg" alt="Installation log of the TraPrInq model from Zenodo"><br><sub><b>Model registry.</b> Download, checksum match and Kraken load test, logged.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/evaluation.jpg" alt="Evaluation datasets, runs and results grouped by model"><br><sub><b>Evaluation.</b> Ground-truth datasets, runs and aggregated CER/WER.</sub></td>
+<td><img src="docs/images/exports.jpg" alt="Batch export dialog with TEI, ALTO, PAGE, hOCR, DOCX and PDF"><br><sub><b>Exports.</b> Eight formats, configurable TEI mapping, validated XML.</sub></td>
+</tr>
+</table>
+
+## Supported models
+
+Any Kraken-compatible model published on Zenodo can be installed from its DOI. The registry
+suggests two to start with:
+
+| Model | Scope | Record |
 |---|---|---|
-| 1 Foundation | architecture, PostgreSQL schema, auth, RBAC, institutions, projects, collections, audit, storage, UI, Docker, tests | **Delivered** — `docs/reports/phase-1.md` |
-| 2 Kraken engine | ingestion, preprocessing, segmentation, recognition, job queue, crash recovery | **Delivered** — `docs/reports/phase-2.md` |
-| 3 Model registry | Zenodo, TraPrInq, CATMuS, checksums, versions, recommendation | **Delivered** — `docs/reports/phase-3.md` |
-| 4 Document workspace | synchronised editor, human correction, editorial markup, policies, revisions, conflicts, layout adjustment | **Delivered** — `docs/reports/phase-4.md` |
-| 5 Research tools | ground truth, CER/WER, model comparison, 8 export formats with schema validation, provenance, reports | **Delivered** — `docs/reports/phase-5.md` |
-| 6 Advanced | real Kraken fine-tuning, institutional models, publication packages, annotation management, analytics, IIIF / W3C / training-data interoperability | **Delivered** — `docs/reports/phase-6.md` |
-| 7 Production readiness | security review (malware scanning, headers, dependency audits), retention and storage policies, invitations, backup/restore, performance, deployment documentation, final acceptance | **Delivered** — `docs/reports/phase-7.md` |
+| **TraPrInq** | Portuguese handwriting, 16th–19th centuries | [10.5281/zenodo.14543904](https://doi.org/10.5281/zenodo.14543904) |
+| **CATMuS Medieval** | medieval Latin, Old and Middle French, Spanish, Italian; graphematic, NFD | [10.5281/zenodo.10066218](https://doi.org/10.5281/zenodo.10066218) (all versions) |
 
-## Stack
+Models are not distributed with SCRIPTORIUM; each stays under the licence of its source record.
+See [Recognition models](docs/models.md).
 
-* **Backend** Python 3.12 · FastAPI · Pydantic v2 · SQLAlchemy 2 · Alembic · PostgreSQL 16
-* **Jobs** Celery · Redis 7 (queues `default`, `recognition`; `models` and `training` on dedicated workers)
-* **Recognition** Kraken 7.1.1 (PyTorch) — worker image only
-* **Storage** content-addressed, write-once; local filesystem or S3/MinIO
-* **Frontend** Next.js 16 · React 19 · TypeScript · Tailwind 4 · Radix (shadcn/ui pattern) · EN/PT/FR
-* **Tests** pytest (real PostgreSQL/Redis/Celery) · Vitest · Playwright (Chrome)
+## Quick start
 
-## Quick start (development, native services)
+### Docker Compose (recommended for institutions)
 
 ```bash
-# prerequisites: Python 3.12, Node 22, PostgreSQL 16, Redis 7  (see docs/installation.md)
-uv venv -p 3.12 .venv && uv pip install -p .venv/bin/python -e "backend[worker,test]"
-(cd frontend && npm ci)
-sudo -u postgres psql -c "CREATE ROLE scriptorium LOGIN PASSWORD 'scriptorium_dev' CREATEDB" \
-                      -c "CREATE DATABASE scriptorium OWNER scriptorium" \
-                      -c "CREATE DATABASE scriptorium_test OWNER scriptorium"
-cp backend/.env.example backend/.env
-scripts/dev-up.sh            # API :8000, worker (+scheduler), web :3000
-# install recognition models from Zenodo: Models → Install from Zenodo (docs/models.md)
-```
-
-Open http://localhost:3000 and register: **the first account becomes the platform administrator.**
-API documentation (OpenAPI): http://localhost:8000/api/docs
-
-## Tests
-
-```bash
-scripts/test-all.sh          # backend + frontend + end-to-end
-```
-
-## Deployment (Docker Compose)
-
-```bash
-cp deploy/.env.example deploy/.env    # set every secret
+git clone https://github.com/SeanMedeiros/scriptorium.git && cd scriptorium
+cp deploy/.env.example deploy/.env        # replace every secret
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
 ```
 
-Includes ClamAV (uploads scanned before storage, fail-closed) and an optional Caddy TLS proxy
-(`--profile tls`). See `docs/deployment.md`, `docs/admin-guide.md` and `docs/backup-recovery.md`.
+This starts PostgreSQL, Redis, MinIO, ClamAV, the API, the recognition, model and training
+workers, the scheduler and the web application. Add `--profile tls` for automatic HTTPS with
+Caddy. Full procedure and checklist: [Production deployment](docs/deployment.md).
+
+### Native development setup
+
+Requires Python 3.12, Node.js 22, PostgreSQL 16 and Redis 7.
+
+```bash
+uv venv -p 3.12 .venv && uv pip install -p .venv/bin/python -e "backend[worker,test]"
+(cd frontend && npm ci)
+sudo -u postgres psql -c "CREATE ROLE scriptorium LOGIN PASSWORD 'scriptorium_dev' CREATEDB" \
+                      -c "CREATE DATABASE scriptorium OWNER scriptorium"
+cp backend/.env.example backend/.env
+scripts/dev-up.sh                         # API :8000 · workers · web :3000
+```
+
+Open <http://localhost:3000> and register. **The first account becomes the platform
+administrator.** Then install a model (*Models → Install from Zenodo*) and follow
+[Getting started](docs/getting-started.md) to transcribe your first page.
 
 ## Documentation
 
-* `docs/architecture.md` — architecture and decisions
-* `docs/installation.md` — local development installation
-* `docs/deployment.md` — production deployment (Docker Compose, TLS, sizing, checklist, operations)
-* `docs/admin-guide.md` — accounts and invitations, roles, storage policies, retention, audit
-* `docs/backup-recovery.md` — backup sets, verified restore, recovery scenarios
-* `docs/troubleshooting.md` — error codes and fixes
-* `docs/api.md` — REST API conventions and endpoint index (`docs/api/openapi.json`)
-* `docs/database.md` — schema, provenance chain, integrity rules, table catalogue
-* `docs/performance.md` — recognition throughput, API load test, database review
-* `docs/security.md` — authentication, authorization, audit, data protection
-* `docs/models.md` — installing recognition models
-* `docs/researcher-guide.md` — transcription workspace, editorial markup, policies, evaluation, exports
-* `docs/evaluation.md` — ground truth and CER/WER methodology
-* `docs/tei-mapping.md` — TEI export mapping
-* `docs/training.md` — fine-tuning, institutional models, publication
-* `docs/interoperability.md` — IIIF, W3C annotations, training data
-* `docs/reports/phase-N.md` — phase reports with evidence
+| For | Start with |
+|---|---|
+| Researchers and editors | [Getting started](docs/getting-started.md) · [Concepts](docs/concepts.md) · [Researcher guide](docs/researcher-guide.md) · [Evaluation methodology](docs/evaluation.md) · [TEI mapping](docs/tei-mapping.md) |
+| Administrators | [Deployment](docs/deployment.md) · [Configuration](docs/configuration.md) · [Administrator guide](docs/admin-guide.md) · [Models](docs/models.md) · [Backup and recovery](docs/backup-recovery.md) · [Troubleshooting](docs/troubleshooting.md) |
+| Developers | [Architecture](docs/architecture.md) · [Development guide](docs/development.md) · [REST API](docs/api.md) · [Database](docs/database.md) · [Contributing](CONTRIBUTING.md) |
 
-## Privacy
+The full index is in [docs/README.md](docs/README.md).
 
-Uploaded documents are never sent to third-party AI services. All recognition runs on
-the institution-controlled Kraken workers.
+## Architecture at a glance
+
+```mermaid
+flowchart LR
+  B[Browser] --> W[Next.js web app]
+  W -->|REST / OpenAPI| A[FastAPI API]
+  A --> P[(PostgreSQL)]
+  A --> S[(Object storage<br/>local or S3/MinIO)]
+  A --> Q[(Redis)]
+  A --> C[ClamAV]
+  Q --> R[Recognition worker<br/>Kraken]
+  Q --> M[Models worker<br/>Zenodo]
+  Q --> T[Training worker<br/>Kraken]
+  R --> P & S
+  M --> Z[(Zenodo)]
+```
+
+Details and design decisions: [Architecture](docs/architecture.md).
+
+## Project status
+
+SCRIPTORIUM **0.1.0** is the first public release. The full workflow (upload → segmentation and
+recognition → correction → evaluation → export) is covered by automated backend, frontend and
+browser end-to-end tests run against real PostgreSQL, Redis, Celery, ClamAV and Kraken with the
+TraPrInq and CATMuS models.
+
+Known limitations:
+
+* Container images are defined and the Compose file is validated, but there is no continuous
+  integration yet. Build and smoke-test the images in your infrastructure before production
+  (see the [pre-production checklist](docs/deployment.md#6-pre-production-checklist)).
+* GPU execution is supported by configuration but has not been tested.
+* Single sign-on (SAML/OIDC) is not yet available.
+
+Changes between versions are listed in the [changelog](CHANGELOG.md). The development record, with
+the test evidence for every milestone, is in [docs/reports](docs/reports/README.md).
+
+## Contributing and support
+
+Bug reports, model suggestions and pull requests are welcome. Please read
+[CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security
+vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## Citation
 
-If you use SCRIPTORIUM in your research, please cite it (all versions):
+If you use SCRIPTORIUM in your research, please cite it:
 
 > Medeiros Souza, S. C. (2026). *SCRIPTORIUM — Historical Document Intelligence Platform*
 > (Version 0.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24371825
 
-Citation metadata (APA, BibTeX) is also available from the "Cite this repository" button on GitHub
-(`CITATION.cff`).
+The concept DOI above always resolves to the latest version. APA and BibTeX are available from the
+**Cite this repository** button on GitHub ([`CITATION.cff`](CITATION.cff)). Please also cite the
+recognition models you use; their DOIs are recorded in every transcription's provenance.
 
-## Licence
+## Licence and acknowledgements
 
 SCRIPTORIUM is released under the [Apache License 2.0](LICENSE). Redistributions must keep the
-copyright and attribution notices in [`NOTICE`](NOTICE). Bundled third-party files keep their own
-licences (`backend/app/exports/schemas/README.md`, `backend/app/static/apidocs/README.md`);
-recognition models installed from Zenodo are not part of this repository and remain under the
-licences declared in their source records.
+notices in [`NOTICE`](NOTICE), which also lists bundled third-party schemas and assets with their own
+licences.
+
+SCRIPTORIUM builds on [Kraken](https://kraken.re) and on the models published by the TraPrInq and
+CATMuS teams. It was conceived, specified and validated by Sean Carlos Medeiros Souza
+([ORCID 0009-0001-2853-1140](https://orcid.org/0009-0001-2853-1140)); its source code was
+implemented with the assistance of an AI coding assistant (Claude, by Anthropic).

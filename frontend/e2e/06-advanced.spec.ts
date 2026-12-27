@@ -19,7 +19,7 @@ fs.mkdirSync(DL, { recursive: true });
 
 async function login(page: Page) {
   await page.goto("/login");
-  await page.getByLabel("E-mail address").fill("mhc@uc.pt");
+  await page.getByLabel("E-mail address").fill("joana@example.org");
   await page.getByLabel("Password").fill(PW);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
@@ -107,7 +107,7 @@ test.describe.serial("Advanced: training, institutional models, annotations, ana
     await m.getByRole("button", { name: "Prepare publication" }).click();
     let dlg = page.getByRole("dialog");
     await dlg.getByLabel("Description").fill("Kraken model fine-tuned from TraPrInq V1 on Coimbra Inquisition ground truth (SCRIPTORIUM).");
-    await dlg.getByLabel("Authors").fill("Maria Helena Coelho; Universidade de Coimbra");
+    await dlg.getByLabel("Authors").fill("Joana Exemplo; Instituto Exemplo");
     await dlg.getByRole("button", { name: "Save draft" }).click();
     await m.getByRole("button", { name: "Approve publication" }).click();
     dlg = page.getByRole("dialog");

@@ -15,7 +15,7 @@ fs.mkdirSync(DOWNLOADS, { recursive: true });
 
 async function login(page: Page) {
   await page.goto("/login");
-  await page.getByLabel("E-mail address").fill("mhc@uc.pt");
+  await page.getByLabel("E-mail address").fill("joana@example.org");
   await page.getByLabel("Password").fill(PW);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
@@ -164,7 +164,7 @@ test.describe.serial("Research tools", () => {
     await page.getByRole("tab", { name: "Report" }).click();
     const rep = page.getByTestId("report");
     await expect(rep).toContainText("Quality against ground truth");
-    await expect(rep).toContainText("Maria Helena");
+    await expect(rep).toContainText("Joana Exemplo");
     await expect(rep.getByTestId("group-row")).toHaveCount(2);
     await shot(page, "06-report");
 

@@ -236,3 +236,7 @@ curl -s -H "$H" "$API/transcriptions/$TX/export?format=tei" -o folio-12r.tei.xml
 * `GET /api/health/live`
 * `GET /api/health/ready`
 
+
+---
+
+[← Documentation index](README.md)

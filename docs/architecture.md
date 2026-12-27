@@ -1,202 +1,297 @@
-# SCRIPTORIUM — Architecture
+# Architecture
 
-Status: accepted (Phase 1); extended in Phases 2–7 (see docs/reports/). This document records the architecture and the
-decisions taken after inspecting the build environment. It is updated at the
-end of every phase.
+This document describes how SCRIPTORIUM is built and why. It is written for developers and for
+technical staff who evaluate the platform before deploying it.
 
-## 1. Environment inspection (2026-11-17)
+## 1. Goals that shape the design
 
-| Item | Finding | Consequence |
+1. **Reproducibility.** Any transcription can be traced to the image, segmentation, model file and
+   software versions that produced it, and to every human change made afterwards.
+2. **Nothing is overwritten.** Originals, recognition outputs, revisions, ground truth and
+   evaluation results are immutable. Change is recorded by adding rows.
+3. **Data sovereignty.** All processing runs on infrastructure the institution controls. No
+   document is sent to an external AI service.
+4. **Separation of workloads.** Long CPU or GPU work (recognition, model downloads, training)
+   never blocks the web interface or each other.
+5. **Open standards.** Exchange through ALTO, PAGE, TEI, hOCR, IIIF and W3C annotations, validated
+   against their official schemas.
+
+## 2. Components
+
+```mermaid
+flowchart TB
+  subgraph Client
+    B[Browser]
+  end
+  subgraph Web tier
+    W[Next.js web app<br/>React · TypeScript]
+    A[FastAPI API<br/>auth · RBAC · REST]
+  end
+  subgraph Workers [Celery workers]
+    R[recognition<br/>Kraken]
+    M[models<br/>Zenodo install · validation]
+    T[training<br/>Kraken fine-tuning]
+    D[default<br/>ingestion · exports · maintenance]
+    S[scheduler<br/>Celery beat]
+  end
+  subgraph Data
+    P[(PostgreSQL 16)]
+    Q[(Redis 7)]
+    O[(Object storage<br/>filesystem or S3/MinIO)]
+    F[(Model store<br/>read-only files)]
+  end
+  C[ClamAV daemon]
+  Z[(Zenodo)]
+
+  B --> W -->|/api/* same origin| A
+  A --> P & O & C
+  A -->|enqueue| Q
+  Q --> R & M & T & D
+  S --> Q
+  R & T & D --> P & O
+  R & T --> F
+  M --> F & Z
+```
+
+| Component | Code | Responsibility |
 |---|---|---|
-| OS / CPU / RAM | Ubuntu 24.04, 2 vCPU, 7.8 GB, **no GPU** | Kraken runs on CPU; worker concurrency default = 1 |
-| Python | 3.12 / 3.13 | Platform pinned to **Python 3.12** (widest wheel coverage for kraken/coremltools) |
-| Kraken | **7.1.1** from PyPI (torch 2.14) | Installs and runs; `kraken --version` verified |
-| Node | 22.x, npm 10 | Next.js frontend |
-| PostgreSQL | 16 (native) | Primary datastore |
-| Redis | 7.0 (native) | Celery broker/result backend, login throttling |
-| Docker | Engine runs, **Docker Hub blocked** | Compose/Dockerfiles authored for deployment, image build **not verifiable here** |
-| zenodo.org / doi.org / huggingface.co | **Blocked by egress proxy** | Model download (Phases 2–3) requires the domain to be allow-listed; no simulation is used in the meantime |
-| MinIO | not installed, binary host blocked | Storage abstraction with a verified local filesystem backend; S3/MinIO backend implemented with boto3, unit-tested against moto (explicitly marked), MinIO used in Compose |
-| Browser | google-chrome present | Playwright end-to-end tests possible |
+| Web application | `frontend/` | Interface in English, Portuguese and French. Talks only to the documented REST API, proxied under the same origin |
+| API | `backend/app/api`, `app/main.py` | Authentication, authorization, validation, persistence, job submission, exports on demand, OpenAPI |
+| Recognition worker | `app/worker`, `app/recognition` | Preprocessing, segmentation and recognition with Kraken; the only process that imports Kraken for inference |
+| Models worker | `app/registry` | Zenodo metadata, downloads, checksum verification, Kraken load test |
+| Training worker | `app/training` | Kraken fine-tuning in a separate process, with checkpoints and evaluation |
+| Default worker | `app/worker/tasks.py` | Document ingestion (PDF rasterisation), batch exports, retention, stale-job recovery |
+| Scheduler | Celery beat | Stale-job recovery every 60 s, daily model update checks, daily retention |
+| PostgreSQL | `backend/alembic` | All research data and metadata; integrity rules enforced by triggers |
+| Redis | — | Task broker, results, login throttling |
+| Object storage | `app/storage` | Originals, page images, derivatives, export archives |
+| ClamAV | `app/services/malware.py` | Scans every upload before it is stored |
 
-## 2. Logical architecture
+**Layer rules.** `app.recognition` is imported only by workers, so the API image does not carry
+PyTorch. `app.registry` talks to Zenodo and the model directory but never imports the web layer.
+`app.storage` is an interface with interchangeable backends. The frontend never reaches the
+database or the workers directly.
 
-```
-                ┌────────────────────────────┐
-  Browser ───▶  │  Next.js frontend (TS)     │  /api/* rewritten to the API (same origin)
-                └─────────────┬──────────────┘
-                              │ REST/JSON (OpenAPI)
-                ┌─────────────▼──────────────┐
-                │  FastAPI API  (app.api)     │  auth, RBAC, projects, documents, registry, exports
-                └──┬──────────┬───────────┬──┘
-                   │          │           │
-          SQLAlchemy│    Celery│      Storage│ (local FS | S3/MinIO)
-                   ▼          ▼           ▼
-            PostgreSQL     Redis     Object storage (originals are write-once)
-                              │
-                ┌─────────────▼──────────────┐
-                │ Worker (app.worker)         │  Kraken engine (app.recognition),
-                │  queues: recognition,       │  model installer (app.registry),
-                │          models, default    │  exports
-                └─────────────────────────────┘
-```
+## 3. Recognition pipeline
 
-Layer independence rules:
-
-* `app.recognition` (Kraken) is imported **only** by the worker. The API image
-  does not need PyTorch.
-* `app.registry` (Zenodo/model management) talks to the network and to the
-  model directory; it never imports the web layer.
-* `app.storage` is a protocol with interchangeable backends.
-* The frontend only talks to the documented REST API.
-
-## 3. Repository layout
-
-```
-backend/            Python package `app` (API, worker, recognition, registry, storage)
-  alembic/          versioned schema migrations
-  tests/            pytest (real PostgreSQL + Redis; fixtures are labelled)
-frontend/           Next.js 15 + React + TypeScript + Tailwind
-deploy/             Dockerfiles, docker-compose.yml, .env.example
-docs/               architecture, guides, phase reports
-scripts/            dev helpers (start/stop services, seed admin)
+```mermaid
+sequenceDiagram
+  participant U as Researcher
+  participant API
+  participant DB as PostgreSQL
+  participant Q as Redis
+  participant W as Recognition worker
+  U->>API: POST /projects/{id}/recognition-jobs (pages, models, preprocessing)
+  API->>DB: one job per page (queued), audit record
+  API->>Q: enqueue recognition.run_job
+  W->>DB: claim job atomically (processing)
+  W->>W: load original image → optional preprocessing (derived asset)
+  W->>W: Kraken segmentation → regions, baselines, polygons, reading order
+  W->>W: Kraken recognition → text and confidences per line
+  W->>DB: segmentation, regions, lines, recognition, line recognitions<br/>in one transaction (completed)
+  U->>API: poll job · open the page
 ```
 
-## 4. Key decisions
+* **Engine.** `app/recognition/engine.py` wraps the supported Kraken 7 Python API
+  (`SegmentationTaskModel`, `RecognitionTaskModel`). Errors carry a stable code and the stage at
+  which they occurred (`no_lines_detected`, `model_load_failed`, …) and are shown to the user.
+* **Preprocessing.** Grayscale, contrast enhancement, deskew, rotation, median denoising and Kraken
+  `nlbin` binarisation produce a *derived* image asset that records its recipe and parent.
+  Geometry-changing operations are recorded so that coordinates can be related to the original.
+* **Reproducibility.** Each recognition stores the model version (and its SHA-256), the Kraken and
+  PyTorch versions, the device, decoder settings and preprocessing configuration.
+* **Model files** are re-verified against their SHA-256 before every load.
 
-1. **Authentication** – Argon2id password hashes. Short-lived JWT access token
-   (15 min, held in memory by the frontend) + opaque refresh token in an
-   `HttpOnly; SameSite=Lax` cookie scoped to `/api/v1/auth`. Refresh tokens are
-   stored **hashed** in `user_sessions`, rotated on every refresh, and revocable
-   (session management). Reuse of a rotated token revokes the whole session
-   family.
-2. **Password reset** – single-use random token, stored hashed, 60-minute
-   expiry. Delivery through a pluggable mail backend: `smtp` (production) or
-   `file` outbox (development/testing, writes RFC-822 `.eml` files). No
-   account enumeration in responses.
-3. **Authorization** – three scopes:
-   * platform: `is_platform_admin`;
-   * institution: `institution_admin` | `member`;
-   * project: `principal_investigator`, `researcher`, `transcription_editor`,
-     `reviewer`, `read_only`.
-   Permissions are computed centrally in `app.core.permissions`; every query
-   that lists data is filtered by membership, giving institution-level
-   isolation. Independent researchers own projects without an institution.
-4. **Audit** – append-only `audit_logs` table written in the same transaction
-   as the change it records.
-5. **Storage** – content-addressed (SHA-256) keys; originals are written once
-   and never overwritten; derived files get new keys.
-6. **IDs** – UUIDv4 primary keys (safe to expose, mergeable across instances).
-7. **Time** – all timestamps `timestamptz`, UTC.
-8. **Logging** – JSON lines on stdout with request id, user id and latency.
-9. **Configuration** – 12-factor, environment variables (`SCRIPTORIUM_*`),
-   validated by pydantic-settings; production refuses to start with the
-   default secret key.
-10. **Background jobs** – Celery with Redis; separate queues so model
-    downloads/training never block recognition; `worker_prefetch_multiplier=1`
-    and `acks_late` for long CPU jobs.
-11. **Privacy** – no document is sent to third-party AI APIs; recognition is
-    local Kraken only.
+### Job lifecycle
 
-## 5. Data model (Phase 1 subset)
+`queued → processing → completed | failed | cancelled`
 
-`institutions`, `users`, `institution_memberships`, `user_sessions`,
-`password_reset_tokens`, `projects`, `project_memberships`, `collections`,
-`audit_logs`. Later phases add documents, pages, image assets, regions,
-lines, transcriptions, revisions, models, model versions, licenses, jobs,
-evaluation datasets/results and annotations through new Alembic migrations.
+* Jobs are claimed atomically; a worker processes one page at a time
+  (`worker_prefetch_multiplier=1`, `acks_late`).
+* A running job sends a heartbeat every 15 s. A job without heartbeat for 120 s is considered lost
+  (crashed worker, restarted host) and is re-queued by the scheduler or by the next worker to start,
+  up to three attempts.
+* All outputs of a job are written in a single transaction: a page is either fully recognised or
+  not at all.
+* Cancellation is cooperative between stages. Failed jobs keep their log and error and can be
+  retried.
 
-## 6. Phase 2 additions
+## 4. Data model and provenance
 
-* Recognition engine `app.recognition` (Kraken 7 task API), imported only by workers.
-* Immutable assets and recognition outputs, enforced by database triggers.
-* Jobs: atomic claim, heartbeat, single-transaction output write, stale-job recovery
-  (worker start + Celery beat every 60 s), maximum 3 attempts.
-* Signed, expiring URLs for images (HMAC-SHA256 over asset id + expiry).
-* Model store: content-addressed read-only files; status `validated` only after a real Kraken load.
+```
+Institution ── Project ── Collection ── Document ── Page
+                                            │         ├── Segmentation ── TextRegion ── TextLine
+                                            │         ├── Recognition ── LineRecognition
+                                            │         └── Transcription ── TranscriptionRevision ── LineVersion
+                                            └── ImageAsset (original → page image → derivatives)
+RecognitionModel ── ModelVersion ── ModelLicense            AuditLog (append-only)
+```
 
-## 7. Phase 3 additions
+The full entity diagram, integrity rules and table catalogue are in [database.md](database.md).
 
-* `app.registry.zenodo` (HTTP client, model-card parsing against htrmopo schemas, pre-check)
-  and `app.registry.manager` (preview, install, versions, updates, discovery, recommendation).
-* Installation runs on the `models` queue; daily `models.check_updates` beat task (reports only).
-* Model identity = Zenodo concept record; one `model_versions` row per installed record/file.
-* Source facts and administrator curation are stored in separate fields and labelled in the UI.
+**Immutability is enforced by the database**, not only by the application. Triggers reject
+`UPDATE` on image assets, segmentations, regions, lines, recognitions, line recognitions,
+transcription revisions, line versions, ground-truth snapshots and evaluation results, and reject
+both `UPDATE` and `DELETE` on the audit log.
 
-## 8. Phase 4 additions — transcription workspace
+**Provenance chain.** A line version points to its revision (author, time, policy snapshot) and to
+the line recognition it started from. That leads to the recognition (model version, software
+versions, configuration), then to the segmentation (segmenter version, parameters), then to the
+image asset (SHA-256, derivation recipe), and finally to the uploaded original.
 
-* `app.editorial`: markup v1 (`markup.py`, parser/validator/renderings, mirrored in
-  `frontend/src/lib/markup.ts`), transcription policies (`policy.py`), revision service
-  (`service.py`).
-* Layers kept apart (master prompt §9): `line_recognitions` (original HTR, immutable) →
-  `line_versions.text` (researcher correction, with markup) → `line_versions.normalized_text`
-  (editorial normalisation) → expanded abbreviations (a *rendering* of `{abbr|expansion}`,
-  never stored or applied automatically) → `line_versions.note` and `annotations`.
-* Revision model: `transcriptions` (one per recognition, policy copied at creation) →
-  `transcription_revisions` (numbered, kind `initial|edit|restore|review`, author, message,
-  policy snapshot) → `line_versions` (only the lines changed in that revision). The current
-  text of a line is the newest version (`DISTINCT ON line_id`); any past state is
-  reconstructed with `at_revision`. Both tables are immutable (trigger); undo and restore
-  create new revisions — history is never rewritten.
-* Concurrency: every change carries `expected_version_id`; the transcription row is locked
-  (`FOR UPDATE`) and a stale version yields HTTP 409 `edit_conflict` with the current text,
-  shown in the editor as an explicit choice (mine / theirs).
-* Line status: `unreviewed → corrected → reviewed`; review requires the `review` permission;
-  editing a reviewed line returns it to `corrected`.
-* Layout adjustment: a researcher may delete/add/redraw lines (baselines); this creates a new
-  derived `segmentations` row (manual, parent recorded); polygons are computed by Kraken and the
-  page is re-recognised as a normal job — the previous segmentation and its outputs remain.
-* Workers: model installations run on a dedicated `models` worker so that a 160 MB download never
-  blocks ingestion or recognition (found during Phase 4 E2E).
+## 5. Transcription and revisions
 
-## 9. Phase 5 additions — research tools
+* **Layers.** `line_recognitions.text` holds the original HTR output. `line_versions.text` holds
+  the researcher's correction with editorial markup, and `line_versions.normalized_text` the
+  optional normalisation. Expanded abbreviations are a *rendering* of `{abbr|expansion}` markup,
+  never stored and never applied automatically. Notes live in `line_versions.note` and
+  `annotations`.
+* **Revisions.** A transcription belongs to one recognition and copies the project's policy when it
+  is created. Each save creates a numbered `transcription_revision` (kind `initial`, `edit`,
+  `restore` or `review`) containing only the changed `line_versions`. The current text of a line
+  is its newest version. Any past state can be reconstructed. Undo and restore add revisions.
+* **Concurrency.** Every edit carries `expected_version_id` per line. The transcription row is locked
+  during the write, and a stale version returns HTTP 409 `edit_conflict` with the current text, which
+  the editor presents as an explicit choice.
+* **Markup.** The editorial markup grammar is implemented twice with the same test cases: in Python
+  (`app/editorial/markup.py`, authoritative) and TypeScript (`frontend/src/lib/markup.ts`, for
+  immediate feedback). The server rejects invalid markup or markup the policy forbids.
+* **Layout correction.** Deleting, adding or redrawing lines creates a new *manual* segmentation
+  with its parent recorded. Kraken computes the polygons, and the page is recognised again as a
+  normal job. The previous segmentation and its outputs remain.
 
-* `app.evaluation`: `metrics` (methodology `scriptorium-metrics/1`, rapidfuzz Levenshtein,
-  cross-checked by a reference implementation in tests), `gt_import` (ALTO/PAGE), `service`
-  (datasets, leakage checks by page and image SHA-256, line-aligned scoring, aggregation by 10
-  dimensions). Tables: `evaluation_datasets`, `ground_truth_pages`/`_lines`/`_withdrawals`,
-  `evaluation_runs`, `evaluation_results` (immutable where stated).
-* Evaluation runs and comparisons are ordinary `recognize` jobs on a fixed input segmentation
-  (`app.services.jobs`), so image, segmentation and model are identical across models; the worker
-  scores evaluation jobs after committing the recognition.
-* `comparisons` + `transcriptions.origin = combined` and `line_versions.origin_line_recognition_id`
-  keep the origin of every chosen line.
-* `app.exports`: `context` (layers, provenance, quality), `formats` (8 builders), `validate`
-  (ALTO 4.4 XSD, PAGE 2019 XSD, TEI tei_all RNG, hOCR structural check), `batch` (ZIP + manifest,
-  Celery task `exports.build` on the default queue, stored write-once).
-* Reports: `/projects/{id}/report` (JSON/CSV), `/institutions/{id}/report`; the dashboard quality
-  block uses stored evaluation results only.
+## 6. Model registry
 
-## 10. Phase 6 additions — advanced features
+* **Identity.** A model is a Zenodo *concept* record; each installed file is a `model_version`
+  with its record DOI, file checksum, licence and status.
+* **Installation** runs on the `models` queue: resolve the DOI or record, read the metadata and the
+  model card (validated against the htrmopo schemas), require licence acceptance, download, compare
+  size and checksum with the record, store the file read-only under `MODEL_DIR/<sha256>/`, and set
+  `validated` only after Kraken has loaded it and it declared the expected task.
+* **Versions** are never changed silently. Update checks only report newer records. Records that
+  republish an identical binary are identified as metadata-only revisions. The active version
+  changes only by an administrator's action, which is how pinning and rollback work.
+* **Facts versus curation.** Metadata from the source and attributes entered by administrators
+  (languages, period, script, convention, with a basis) are stored in separate fields and labelled
+  separately in the interface. Recommendations use both, and say which is which.
+* **Institutional models** (uploaded or fine-tuned) carry an owner project and are invisible and
+  unusable outside it.
 
-* `app.training`: `service` (request checks, PAGE data preparation, orchestration, registration,
-  checkpoints, stale-job recovery) and `runner` (separate process reproducing `ketos train` with
-  Kraken's API plus an event callback). Dedicated Celery queue `training` and `training-worker`
-  service; heartbeat every 2 s; a lost worker marks the job failed (never silently restarted).
-* Tables: `training_jobs`, `model_publications`; `recognition_models.owner_project_id/institution_id`
-  (institutional scope), `model_versions.derived_from_id/training_job_id/provenance`; `model_source`
-  gains `trained`. Permission `train_models` (PI, researcher).
-* Institutional models are filtered from `/models` for non-members and refused by job submission
-  outside their scope.
-* `app.api.interop`: annotation management, W3C Web Annotations, analytics (confusions, CER by line
-  length, reliability diagram and ECE), IIIF Presentation 3.0 manifests validated with the official
-  validator's JSON Schema. Training-data export reuses the batch-export machinery (`scope=training-data`).
+## 7. Evaluation and comparison
 
-## 11. Phase 7 additions — production readiness
+* `app/evaluation/metrics.py` implements methodology `scriptorium-metrics/1`: diplomatic rendering
+  of the reference, configurable Unicode and character normalisation, Levenshtein distance over
+  code points (CER) and whitespace tokens (WER), micro-averaged aggregates. A reference
+  implementation in the tests cross-checks the results.
+* Evaluation runs and comparisons are ordinary recognition jobs on a **fixed input segmentation**,
+  so the image, the segmentation and the scoring are identical for every model.
+* Leakage is checked by page and by image SHA-256 across all datasets of a project.
+* A combined transcription records, for each line, the recognition it was taken from.
 
-* **Malware scanning** (`app/services/malware.py`): clamd `INSTREAM` client used by every upload path
-  (documents, model files, ground truth) before storage; fail-closed; reported by `/api/health/ready`.
-  New Compose service `clamav` (official image, freshclam).
-* **HTTP hardening** in the API middleware (CSP, frame, COOP/CORP, no-store on auth, optional HSTS) and
-  in `next.config.ts`; API documentation served from vendored assets (`app/static/apidocs`).
-* **Storage policies and retention** (`app/services/retention.py`): `Institution.storage_policy`
-  validated by `StoragePolicy`; enforcement in the upload endpoint; retention run as CLI, Celery beat
-  task `maintenance.retention` and admin endpoint. Storage backends gained `iter_objects()`.
-* **Invitations**: `POST /api/v1/admin/users` (platform or institution administrators) reusing the
-  single-use password token.
-* **Backup/restore** (`app/ops/backup.py`, `scripts/backup.sh`, `scripts/restore.sh`): pg_dump +
-  objects + models with SHA256SUMS and a research-data fingerprint; verified restore.
-* **Performance**: batched document listing, SQL-side dashboard aggregation, migration `7a1c3e9d5b20`
-  (28 foreign-key indexes), schema-drift test; scripts in `scripts/perf/`.
-* **Operations**: `python -m app.cli security-check | retention | backup | restore | verify-backup`,
-  `GET /api/v1/admin/security-status`, optional Caddy TLS proxy (`deploy/Caddyfile`).
+Methodology: [evaluation.md](evaluation.md).
+
+## 8. Exports
+
+`app/exports` assembles a page context (layers, provenance, quality figures) and renders it with
+one builder per format: TEI P5, ALTO 4.4, PAGE 2019, hOCR, TXT, JSON, DOCX and PDF. XML outputs
+are validated **offline** against vendored official schemas (ALTO and PAGE XSD, TEI `tei_all`
+RELAX NG, IIIF Presentation 3.0 JSON Schema), whose checksums are recorded in `SHA256SUMS`. Batch
+exports run on the default queue and produce a write-once ZIP with a manifest of checksums,
+validation results and the text source of each page.
+
+## 9. Training
+
+`app/training` prepares PAGE training data from the train and validation splits, then runs a
+separate process (`runner`) that reproduces `ketos train` through Kraken's API and reports events
+(epochs, metrics, checkpoints) every two seconds. Training jobs have their own queue and worker. A
+lost worker marks the job failed; it is never restarted silently. The resulting model is registered
+as an institutional model version with its derivation and evaluated on the test split.
+Publication packages for Zenodo are produced only after a principal investigator approves them, and
+the platform never uploads them itself.
+
+## 10. Storage
+
+* Keys are content-addressed (`namespace/ab/<sha256>`). Objects are written once, atomically
+  (temporary file, then link) and read-only on disk. Path traversal is rejected.
+* Two backends implement the same interface: local filesystem and S3-compatible (boto3, used with
+  MinIO in the Docker deployment).
+* Images are served through HMAC-signed URLs that expire, issued only to users allowed to view the
+  page.
+* Retention removes only expired export archives and objects that no database row references, after
+  a grace period. Referenced research data is never removed.
+
+## 11. Security model
+
+Authentication uses Argon2id password hashes, short-lived JWT access tokens kept in memory, and
+rotating refresh tokens stored hashed in an HttpOnly cookie, with reuse detection. Authorization
+is computed centrally (`app/core/permissions.py`) from platform, institution and project roles, and
+every listing query is filtered by membership, which isolates institutions from each other.
+Resources a user may not see return 404. Uploads are size-limited while streaming,
+signature-sniffed, pixel- and page-limited, and scanned by ClamAV, failing closed. The full
+description is in [security.md](security.md).
+
+## 12. Observability and operations
+
+* JSON logs on standard output with request id, user id and latency. Every response carries
+  `X-Request-ID`, which also appears in error bodies.
+* `/api/health/live` and `/api/health/ready` (database, Redis, storage, malware scanner).
+* Command line: `python -m app.cli` with `security-check`, `retention`, `backup`, `restore`,
+  `verify-backup`, `register-model`, `list-models`, `recover-jobs`.
+* Schema changes are made only through Alembic migrations. A test checks that the migrations and the
+  ORM models describe the same schema.
+
+## 13. Repository layout
+
+```
+backend/
+  app/
+    api/            REST endpoints, one module per area
+    core/           security, permissions, errors
+    models/         SQLAlchemy models
+    services/       ingestion, jobs, audit, mail, malware scanning, retention, signed URLs
+    recognition/    Kraken engine and preprocessing (workers only)
+    registry/       Zenodo client and model manager
+    editorial/      markup, transcription policies, revision service
+    evaluation/     metrics, ground-truth import, evaluation service
+    exports/        export builders, schema validation, batch exports, vendored schemas
+    training/       training service and runner
+    worker/         Celery application, tasks and recognition pipeline
+    storage/        storage backends
+    ops/            backup and restore
+    cli.py          administrative command line
+  alembic/          schema migrations
+  tests/            pytest suites
+frontend/
+  src/app/          Next.js routes
+  src/components/   interface components (workspace, research tools, registry…)
+  src/lib/          API client, authentication, markup, diff
+  src/i18n/         English, Portuguese and French messages
+  tests/            Vitest unit tests
+  e2e/              Playwright end-to-end tests
+deploy/             Dockerfiles, docker-compose.yml, Caddyfile, ClamAV test signature
+scripts/            development, test, backup and performance scripts
+docs/               this documentation
+```
+
+## 14. Design decisions
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Recognition engine | Kraken 7 through its Python API | Open source, designed for historical scripts, baseline segmentation, used by TraPrInq and CATMuS; the CLI is not parsed |
+| Backend | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 | Same language as Kraken; typed request validation; OpenAPI generated from code |
+| Database | PostgreSQL 16 | Transactions, triggers for immutability, `DISTINCT ON` for current line versions |
+| Jobs | Celery and Redis, separate queues | Recognition, model installation and training scale and fail independently |
+| Identifiers | UUIDv4 | Safe to expose, mergeable across instances |
+| Timestamps | `timestamptz`, UTC | Unambiguous across institutions |
+| Storage keys | SHA-256 content addressing | Deduplication, integrity checks, write-once semantics |
+| Access tokens | 15-minute JWT in memory plus rotating refresh cookie | Limits exposure to XSS and token theft; immediate revocation through session families |
+| Configuration | Environment variables validated at start | Twelve-factor deployment; unsafe production settings are refused |
+| Frontend | Next.js, React, TypeScript, Tailwind, Radix | Typed, accessible components; server-side proxy keeps the API on the same origin |
+| Privacy | Local inference only | Archives often hold restricted or personal records; data stays in the institution |
+
+Each decision and the alternatives considered are discussed in the
+[development record](reports/README.md).
+
+---
+
+[← Documentation index](README.md)

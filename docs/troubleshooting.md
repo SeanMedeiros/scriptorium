@@ -80,3 +80,7 @@ Every API error body contains a stable `code` and a `request_id`; search the JSO
 
 `scripts/restore.sh` refuses non-empty databases and aborts on any checksum mismatch before writing
 anything; see [backup-recovery.md](backup-recovery.md).
+
+---
+
+[← Documentation index](README.md)

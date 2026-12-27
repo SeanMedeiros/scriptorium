@@ -1,32 +1,48 @@
 # Security
 
-Scope: the security controls implemented and tested in SCRIPTORIUM (Phases 1–7). Each phase section
-lists what it added; the Phase 7 section records the production security review.
+This page describes the security controls in SCRIPTORIUM and the results of the security review
+of release 0.1.0. To report a vulnerability, follow the [security policy](../SECURITY.md).
+
+## Summary
+
+| Area | Controls |
+|---|---|
+| Accounts | Argon2id hashes, lockout after repeated failures, single-use reset links, session management |
+| Sessions | 15-minute access tokens in memory, rotating hashed refresh tokens in HttpOnly cookies, reuse detection |
+| Authorization | Central role-based rules, institution-level isolation, 404 for invisible resources |
+| Research record | Immutable recognitions, revisions, ground truth and results; append-only audit log, enforced by PostgreSQL |
+| Uploads | Streaming size limits, content-signature checks, pixel and page limits, ClamAV scanning before storage (fail-closed) |
+| Files | Content-addressed write-once storage, signed expiring image URLs, model checksums re-verified before every load |
+| Transport | TLS at the reverse proxy, HSTS, strict CSP and security headers, no third-party requests |
+| Configuration | Production refuses to start with unsafe settings; `security-check` command |
+| Privacy | Local inference only; no document leaves the institution's infrastructure |
 
 ## Authentication
 
-* Passwords: Argon2id (`argon2-cffi`), rehash on login when parameters change.
-  Policy: 10–256 characters, not trivially simple (NIST SP 800-63B style; no forced
-  composition rules).
-* Access token: HS256 JWT, 15 minutes, held only in browser memory.
-* Refresh token: 384-bit random, stored **as SHA-256 hash** in `user_sessions`, delivered
-  as `HttpOnly; SameSite=Lax; Path=/api/v1/auth` cookie (`Secure` in production).
-  Rotated on every refresh. **Replay of a rotated token revokes the entire session family**
-  (theft detection).
-* Access tokens are bound to their session family: logout or revocation is effective
-  immediately, not at JWT expiry.
-* Timing-equalised login (dummy hash for unknown accounts); identical error for unknown
-  e-mail and wrong password.
-* Brute-force protection: per-account failure counter in Redis (default 10 failures →
-  15-minute lockout, `429` + `Retry-After`).
-* Password reset: single-use token (hashed at rest, 60 minutes), identical response for
-  existing and unknown addresses, all sessions revoked after reset.
-* Password change revokes all other sessions; users can list and revoke sessions.
-* Administrators cannot deactivate or demote themselves; deactivation revokes sessions.
+* **Passwords** are hashed with Argon2id (`argon2-cffi`) and re-hashed on sign-in when parameters
+  change. Policy: 10 to 256 characters, not trivially simple, without forced composition rules
+  (NIST SP 800-63B).
+* **Access tokens** are HS256 JWTs valid for 15 minutes and held only in browser memory. They are
+  bound to their session family, so sign-out and revocation take effect immediately rather than at
+  expiry.
+* **Refresh tokens** are 384-bit random values, stored as SHA-256 hashes in `user_sessions` and
+  delivered in an `HttpOnly; SameSite=Lax; Path=/api/v1/auth` cookie (`Secure` in production).
+  They rotate on every refresh. Replaying a rotated token revokes the whole session family, which
+  detects token theft.
+* **Sign-in** is timing-equalised (a dummy hash is computed for unknown accounts) and returns the
+  same error for an unknown e-mail and a wrong password. After 10 failures an account is locked for
+  15 minutes (`429` with `Retry-After`; configurable).
+* **Password reset** uses single-use tokens, hashed at rest and valid for 60 minutes. The response
+  is identical for known and unknown addresses. A reset revokes all sessions.
+* **Sessions.** Users can list and revoke their sessions. Changing the password revokes all other
+  sessions. Deactivating an account revokes its sessions immediately.
+* **Invitations.** Accounts created by administrators receive a single-use link, valid seven days,
+  to set their own password. Administrators never handle users' passwords.
 
 ## Authorization
 
-Central rules in `backend/app/core/permissions.py`:
+Rules are defined in one place, [`backend/app/core/permissions.py`](../backend/app/core/permissions.py),
+and enforced by the API. The interface only hides what a role cannot do.
 
 | Scope | Roles |
 |---|---|
@@ -34,156 +50,146 @@ Central rules in `backend/app/core/permissions.py`:
 | Institution | institution administrator, member |
 | Project | principal investigator, researcher, transcription editor, reviewer, read-only researcher |
 
-* Every listing query is filtered through `visible_projects_query` → institution-level
-  isolation in one place.
-* Resources of other institutions answer **404**, not 403, so their existence is not
-  disclosed.
-* Institutional projects can only include members of that institution.
-* An institution always keeps at least one administrator.
+| Permission | Required for |
+|---|---|
+| `view` | reading project data, reports, provenance |
+| `edit_metadata` | editing project and document metadata |
+| `manage_collections` | creating and editing collections |
+| `upload` | uploading documents |
+| `run_recognition` | recognition jobs, evaluation runs, comparisons |
+| `transcribe` | editing lines, combined transcriptions |
+| `review` | marking lines reviewed, curating ground truth |
+| `export` | exports, downloads of originals, model weights and packages |
+| `train_models` | training, model upload, publication drafts |
+| `manage_members` | project membership, publication approval, DOI recording |
+| `delete` | deleting documents and project content |
+
+* Every listing query passes through `visible_projects_query`, which isolates institutions in one
+  place. Resources of other institutions answer **404**, so their existence is not disclosed.
+* Institutional projects can include only members of that institution, and an institution always
+  keeps at least one administrator. Administrators cannot deactivate or demote themselves.
+* Institutional models are confined to their project: they are not listed, accessible, usable in
+  jobs or downloadable elsewhere.
+* Institution reports are restricted to institution administrators.
+
+## Integrity of the research record
+
+* Image assets, segmentations, regions, lines, recognitions, line recognitions, transcription
+  revisions, line versions, ground-truth snapshots and evaluation results are **immutable**:
+  PostgreSQL triggers reject updates. A compromised client can append to history but cannot
+  rewrite it.
+* Editorial markup and transcription policies are validated on the server (HTTP 422
+  `invalid_edit`). The client-side validator is a convenience only.
 
 ## Audit
 
-* `audit_logs` is written in the same transaction as the change it records (actor, action,
-  entity, institution, project, IP, user agent, request id, details).
-* **Append-only enforced by PostgreSQL**: a trigger rejects every `UPDATE` and `DELETE`.
-* No foreign keys from the audit trail to mutable entities, so deleting a project never
-  rewrites history.
-* `X-Forwarded-For` is ignored unless `SCRIPTORIUM_TRUST_FORWARDED_FOR=true`, preventing
-  IP spoofing in the trail.
+* `audit_logs` is written in the same transaction as the change it records: actor, action, entity,
+  institution, project, IP address, user agent, request id and details.
+* The table is **append-only at database level**: a trigger rejects every `UPDATE` and `DELETE`.
+  It has no foreign keys to mutable entities, so deleting a project never rewrites history.
+* Audited actions include sign-ins, password and session changes, uploads and refusals,
+  recognition jobs, edits, reviews, restores, policy changes, annotations, layout changes,
+  ground-truth curation, evaluation runs, exports and downloads, model installations and
+  activations, training and publication, invitations, storage-policy changes and retention runs.
+* `X-Forwarded-For` is ignored unless `SCRIPTORIUM_TRUST_FORWARDED_FOR=true`, so clients cannot forge
+  the addresses recorded in the trail.
 
-## Storage
+## Uploads
 
-* Content-addressed keys (SHA-256), objects written once, atomically (temp file + `link`),
-  read-only file mode on disk; path traversal rejected.
+Every upload path (documents, model files, ground-truth files) applies these checks before
+anything is stored:
 
-## Transport and headers
+1. **Size** is enforced while streaming (`SCRIPTORIUM_MAX_UPLOAD_BYTES`, institution policy;
+   2 GB for model files; 25 MB for ground-truth XML).
+2. **Type** is detected from the content signature (PNG, JPEG, TIFF, PDF) and must agree with the
+   extension. Institutions may restrict the accepted types.
+3. **Malware scanning.** With `SCRIPTORIUM_MALWARE_SCANNER=clamd` (the Docker default) the file is
+   streamed to the institution's ClamAV daemon (`INSTREAM`). A detection returns HTTP 422
+   `malware_detected` with the signature name; nothing is stored and the refusal is audited. If the
+   daemon is unreachable, times out or errors, the upload is **refused**, never accepted unscanned
+   (HTTP 503 `malware_scanner_unavailable`), and `/api/health/ready` reports the outage.
+4. **Parsing** happens only after the scan, with a decompression-bomb guard, an explicit pixel
+   limit and a page limit. XML is parsed without entity resolution or network access.
+5. **Model files** must be `.mlmodel` or `.safetensors`; pickle-based checkpoints are not accepted.
+   They are loaded by Kraken on the isolated models worker before use.
 
-* API: `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `X-Request-ID`.
-* Web: additionally `X-Frame-Options: DENY`, `Permissions-Policy`.
-* TLS is terminated by the institutional reverse proxy; production refuses to start with
-  `COOKIE_SECURE=false`.
+## Files and storage
 
-## Configuration guards
+* Objects are content-addressed by SHA-256, written once and atomically, and read-only on disk.
+  Path traversal is rejected.
+* Originals are stored byte for byte; their SHA-256 is recorded and they can be downloaded for
+  verification.
+* Page images are served only through HMAC-signed URLs that expire (default one hour), issued to
+  users with view permission. Forged or expired signatures return 403.
+* Model files are verified against the source checksum at installation and against their SHA-256
+  before every load. The platform offers no endpoint to download Zenodo model files.
+* Training runs in a separate process with its own working directory. Cancellation is cooperative,
+  with a forced stop after 120 seconds.
+* The platform never publishes to Zenodo itself. Publication packages are produced only after
+  recorded approval by a principal investigator.
 
-Production mode refuses to start with the development secret key, a key shorter than 32
-characters, insecure cookies or the file mail backend.
+## HTTP hardening
 
-## Data sovereignty
-
-No document or transcription is sent to third-party AI services. Fonts are self-hosted
-(no font CDN). Recognition will run exclusively on institution-controlled Kraken workers.
-
-## Phase 2 additions
-
-* Upload validation by content signature (PNG/JPEG/TIFF/PDF), extension must agree;
-  size limit enforced while streaming; Pillow decompression-bomb guard and an explicit
-  pixel limit; page-count limit; malware-scanning integration point in `upload_documents`.
-* Originals stored byte-for-byte (SHA-256 recorded, downloadable for verification).
-* Images are served only through signed URLs that expire (default 1 h) and are issued to
-  users with view permission; forged or expired signatures are rejected (403).
-* Job submission requires the `run_recognition` permission; pages must belong to the
-  project; per-user active-job quota and per-request page limit.
-* Model files are verified against the source checksum before installation and against
-  their SHA-256 before every load.
-
-## Phase 4 additions
-
-* Editing requires the `transcribe` project permission; marking lines reviewed requires `review`;
-  read-only roles see the workspace without editing controls (enforced by the API, not the UI).
-* Every revision, restore, policy change, annotation and manual segmentation is audited.
-* Revisions and line versions are immutable at database level; a compromised client cannot
-  rewrite history, only append to it.
-* Markup and policy are validated server-side (HTTP 422 `invalid_edit`); the client-side
-  validator is a convenience only.
-
-## Phase 5 additions
-
-* Ground-truth curation requires `review`; evaluation runs and comparisons `run_recognition`;
-  combined transcriptions `transcribe`; exports and downloads `export`; reports and provenance `view`.
-  Institution reports are restricted to institution administrators.
-* Ground-truth imports: 25 MB limit, XML parsed without entity resolution or network access.
-* Ground-truth snapshots and evaluation results are immutable (database triggers); withdrawals are
-  separate records. Every curation, run, export request and download is audited.
-* XML validation runs offline against vendored schemas (`backend/app/exports/schemas`, checksums in
-  `SHA256SUMS`).
-
-## Phase 6 additions
-
-* Training, model upload and publication drafting require `train_models`; publication approval and
-  DOI recording require the PI-level `manage_members`; weights/package download require `export`.
-* Institutional models never leave their project scope (listing, direct access, jobs, downloads).
-* Uploaded model files: extension check, 2 GB limit, SHA-256, loaded by Kraken on the isolated
-  models worker before use. Model files are untrusted input: Kraken loads safetensors/CoreML formats
-  (no pickle-based checkpoints are accepted for upload).
-* Training runs in a separate process with its own working directory; cancellation is cooperative
-  with a forced kill after 120 s.
-* The platform never publishes to Zenodo: packages are produced only after recorded PI approval.
-
-## Phase 7 — production security review
-
-### Malware scanning (implemented, fail-closed)
-
-* `SCRIPTORIUM_MALWARE_SCANNER=clamd` streams **every uploaded document, model file and ground-truth
-  file** to an institution-operated ClamAV daemon (`INSTREAM` over TCP or a Unix socket,
-  `SCRIPTORIUM_CLAMD_ADDRESS`) **before** anything is stored. No file leaves the institution.
-* Detection → HTTP 422 `malware_detected` (signature name in the response), nothing stored,
-  audit record `upload.malware_detected` written in its own transaction.
-* clamd unreachable, timing out or answering with an error → HTTP 503 `malware_scanner_unavailable`;
-  the upload is **refused, not accepted unscanned**, and audited (`upload.refused_scanner_unavailable`).
-* `GET /api/health/ready` reports the scanner (engine version, or `disabled`), and turns
-  `503 degraded` when a configured scanner is down. `python -m app.cli security-check` prints the
-  security-relevant configuration and pings clamd.
-* The Docker deployment runs `clamav/clamav` with freshclam-maintained official signatures and makes
-  the API depend on its health check; the scanner is enabled by default there.
-* Tests: `tests/test_phase7.py` uses a **real clamd (ClamAV 1.5.4)**. Because the official signature
-  mirror was unreachable from the build environment, the test daemon (`scripts/clamd-test.sh`) loads
-  `deploy/clamav/scriptorium-test.ndb`, a one-line body signature for the EICAR test string, in
-  addition to any official databases present. Engine, protocol, detection and fail-closed behaviour
-  are real; the E2E stack runs with the same daemon.
-* Uploads remain size-limited while streaming, signature-sniffed (PNG/JPEG/TIFF/PDF), checked
-  against the extension, pixel- and page-limited (decompression bombs), and parsed only after the
-  scan. Ground-truth XML is parsed without entity resolution or network access.
-
-### HTTP hardening
-
-| Header | API (`/api/*`) | Web (Next.js) |
+| Header | API (`/api/*`) | Web application |
 |---|---|---|
-| Content-Security-Policy | `default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'` (docs pages: self-hosted assets only) | `default-src 'self'`; `script-src 'self' 'unsafe-inline'` (Next.js bootstrap); `img-src 'self' data: blob:`; `connect-src 'self'`; `object-src 'none'`; `frame-ancestors 'none'` |
+| Content-Security-Policy | `default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'` (documentation pages: self-hosted assets only) | `default-src 'self'`; `script-src 'self' 'unsafe-inline'`; `img-src 'self' data: blob:`; `connect-src 'self'`; `object-src 'none'`; `frame-ancestors 'none'` |
 | X-Frame-Options | DENY | DENY |
 | X-Content-Type-Options | nosniff | nosniff |
 | Referrer-Policy | same-origin | same-origin |
 | Cross-Origin-Opener-Policy | same-origin | same-origin |
-| Strict-Transport-Security | when `SCRIPTORIUM_HSTS_SECONDS>0` | reverse proxy (Caddyfile sets 1 year) |
-| Cache-Control: no-store | auth and `/users/me` endpoints | — |
+| Strict-Transport-Security | when `SCRIPTORIUM_HSTS_SECONDS > 0` | at the reverse proxy (the bundled Caddyfile sets one year) |
+| Cache-Control: no-store | authentication and `/users/me` | — |
 
-* The interactive API documentation (`/api/docs`, `/api/redoc`) is served from vendored, checksummed
-  assets (`backend/app/static/apidocs`, swagger-ui-dist 5.35.0 / redoc 2.5.4): **no CDN or font
-  requests**, verified by the E2E suite which fails on any third-party request.
-* Production refuses to start with a default/short secret, insecure cookies, the file mail backend,
-  or a wildcard CORS origin.
-* Known limitation: the web CSP allows inline scripts (required by the Next.js App Router without a
-  nonce middleware). All other sources are restricted to the platform's own origin.
+* TLS is terminated by the reverse proxy. Production refuses to start with insecure cookies.
+* The interactive API documentation (`/api/docs`, `/api/redoc`) is served from vendored,
+  checksummed assets. Fonts are self-hosted. The end-to-end tests fail on any request to a third
+  party.
+* **Known limitation:** the web CSP allows inline scripts, which the Next.js App Router requires
+  without a nonce middleware. All other sources are restricted to the platform's own origin.
 
-### Dependency and static analysis (evidence in `docs/evidence/phase7/`)
+## Configuration guards
 
-| Tool | Result |
+In production the services refuse to start with the development or a short secret key, insecure
+cookies, the file mail backend or a wildcard CORS origin. `python -m app.cli security-check` and
+`GET /api/v1/admin/security-status` report the security-relevant configuration without disclosing
+secrets. See the [configuration reference](configuration.md#production-guards).
+
+## Data sovereignty and privacy
+
+No document, image or transcription is sent to a third-party AI service. Recognition and training
+run exclusively on the institution's Kraken workers, and ClamAV runs inside the deployment. The
+only outbound connections are to Zenodo, for model metadata and downloads, and to the configured
+SMTP server.
+
+## Retention and backups
+
+Institution administrators set per-file limits, accepted types, a quota for originals and the
+retention period of export archives. The retention run removes expired export archives and
+unreferenced files after a grace period. It never removes referenced research data, the immutable
+research record or the audit trail. See the [administrator guide](admin-guide.md#storage-policies-and-retention).
+
+`scripts/backup.sh` produces a consistent, checksummed backup set (database, objects, models), and
+`scripts/restore.sh` verifies it before restoring. Encrypted off-site copies are the institution's
+responsibility. See [backup and recovery](backup-recovery.md).
+
+## Security review of release 0.1.0
+
+| Check | Result |
 |---|---|
-| `pip-audit` (176 Python packages) | 1 finding: **lightning 2.6.1 — CVE-2026-58659 / GHSA-qqmf-gpg7-g8gw** (code execution when loading a crafted checkpoint). Fixed by installing lightning **2.6.6** over kraken 7.1.1's exact pin (`deploy/Dockerfile.worker`, `docs/installation.md`); the real Kraken recognition and fine-tuning suites pass with it. Exposure was already limited: uploads accept only `.mlmodel`/`.safetensors`, never Lightning checkpoints. |
-| `npm audit` (frontend) | 0 vulnerabilities |
-| `bandit -r backend/app` (≈10 k LOC) | 0 open findings after review. Fixed: MD5 used for Zenodo checksum comparison now `usedforsecurity=False`; `assert`-based control flow replaced by explicit errors; silent `except: pass` blocks now log or record diagnostics. Accepted with justification (`# nosec`): the development placeholder secret (rejected in production), the training runner subprocess (fixed argv, no shell). |
-| `ruff --select S,ASYNC` | Blocking file I/O and socket scanning moved out of async handlers (model upload, ground-truth import now run in the threadpool). Remaining: two false-positive "hardcoded password" hits (`token_type="bearer"`, dev placeholder) and the reviewed subprocess call. |
+| `pip-audit` (176 Python packages) | One finding: lightning 2.6.1, CVE-2026-58659 / GHSA-qqmf-gpg7-g8gw (code execution when loading a crafted checkpoint). Fixed by installing lightning 2.6.6 over Kraken 7.1.1's exact pin (`deploy/Dockerfile.worker`, [installation](installation.md)); the recognition and fine-tuning suites pass with it. Exposure was already limited because uploads never accept Lightning checkpoints |
+| `npm audit` (frontend) | No vulnerabilities |
+| `bandit -r backend/app` (about 10,000 lines) | No open findings after review. Fixed: MD5 for Zenodo checksum comparison marked `usedforsecurity=False`; assertions used for control flow replaced by explicit errors; silent exception handlers now log. Accepted with justification: the development placeholder secret (refused in production) and the training-runner subprocess (fixed arguments, no shell) |
+| `ruff --select S,ASYNC` | Blocking file I/O and socket scanning moved out of async handlers. Remaining: two false-positive "hardcoded password" reports and the reviewed subprocess call |
+| Malware scanning | Tested with a real ClamAV 1.5.4 daemon, including detection and fail-closed behaviour |
 
-### Data retention and storage policies
+The reports are kept in [`docs/evidence/phase7/`](evidence/phase7/).
 
-See [administrator guide](admin-guide.md#storage-policies-and-retention). Institution administrators
-set per-file limits, accepted types, an originals quota and export-archive retention; the platform
-retention run (scheduled daily, also `python -m app.cli retention [--apply]` and
-`POST /api/v1/admin/retention`) expires export archives, removes asset rows that nothing references any
-more (after document deletion) and deletes orphaned objects after a grace period. Every run is audited.
-Referenced research data and the immutable research record are never removed by retention.
+**Testing note.** The ClamAV test daemon (`scripts/clamd-test.sh`) loads
+`deploy/clamav/scriptorium-test.ndb`, a one-line signature for the EICAR test string, in addition
+to any official signature databases present. This lets the test suite exercise detection without
+downloading the official databases. Production deployments use the official signatures, kept
+current by freshclam.
 
-### Backups
+---
 
-Encrypted off-site copies are the institution's responsibility; `scripts/backup.sh` produces a
-consistent, checksummed set (database, objects, models) and `scripts/restore.sh` verifies it before
-restoring — see [backup and recovery](backup-recovery.md).
+[← Documentation index](README.md)

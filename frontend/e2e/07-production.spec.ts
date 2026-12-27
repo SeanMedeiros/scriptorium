@@ -14,7 +14,7 @@ const EICAR = "X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$
 
 async function login(page: Page) {
   await page.goto("/login");
-  await page.getByLabel("E-mail address").fill("mhc@uc.pt");
+  await page.getByLabel("E-mail address").fill("joana@example.org");
   await page.getByLabel("Password").fill(PW);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
@@ -58,12 +58,12 @@ test.describe.serial("Production readiness", () => {
     await expect(card.getByTestId("storage-usage")).toContainText(/documents across 1 projects/);
     await card.getByLabel(/Keep export archives/).fill("14");
     await card.getByLabel("TIFF").uncheck();
-    await card.getByLabel(/Data-hosting statement/).fill("Documents are stored in the University of Coimbra data centre.");
+    await card.getByLabel(/Data-hosting statement/).fill("Documents are stored in the institution's own data centre.");
     await card.getByRole("button", { name: "Save" }).click();
     await expect(card.getByText("Storage policy saved.")).toBeVisible();
     await expect(card.getByTestId("storage-effective")).toContainText("PDF, JPEG, PNG");
     await expect(card.getByTestId("storage-effective")).toContainText("14 days");
-    await expect(card.getByText("University of Coimbra data centre")).toBeVisible();
+    await expect(card.getByText("institution's own data centre")).toBeVisible();
     await shot(page, "02-storage-policy");
   });
 
@@ -75,10 +75,10 @@ test.describe.serial("Production readiness", () => {
     await page.getByRole("button", { name: "Invite user" }).first().click();
     const dlg = page.getByRole("dialog");
     await dlg.getByLabel("Full name").fill("Ana Paleógrafa");
-    await dlg.getByLabel("E-mail address").fill("ana@uc.pt");
+    await dlg.getByLabel("E-mail address").fill("ana@example.org");
     await dlg.getByRole("button", { name: "Send invitation" }).click();
-    await expect(page.getByText("Invitation sent to ana@uc.pt.")).toBeVisible();
-    await expect(page.getByRole("cell", { name: "ana@uc.pt" })).toBeVisible();
+    await expect(page.getByText("Invitation sent to ana@example.org.")).toBeVisible();
+    await expect(page.getByRole("cell", { name: "ana@example.org" })).toBeVisible();
     const mail = fs.readdirSync(outbox).find((f) => !before.has(f))!;
     const raw = fs.readFileSync(path.join(outbox, mail), "utf8").replace(/=\r?\n/g, "").replace(/=3D/g, "=");
     const link = raw.match(/http:\/\/127\.0\.0\.1:3001\/reset-password\?token=[\w-]+/)![0];
@@ -88,7 +88,7 @@ test.describe.serial("Production readiness", () => {
     await page.getByRole("button", { name: "Set new password" }).click();
     await expect(page.getByText("Your password has been changed")).toBeVisible();
     await page.goto("/login");
-    await page.getByLabel("E-mail address").fill("ana@uc.pt");
+    await page.getByLabel("E-mail address").fill("ana@example.org");
     await page.getByLabel("Password").fill("Paleografia-Coimbra-1590");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);

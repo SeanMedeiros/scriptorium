@@ -16,7 +16,7 @@ A training job uses one evaluation dataset (project → Evaluation):
 |---|---|
 | `train` | training |
 | `validation` | checkpoint selection and early stopping (Kraken `val_accuracy`) |
-| `test` | **never shown to the training process**; optionally evaluated afterwards with the Phase 5 methodology |
+| `test` | **never shown to the training process**; optionally evaluated afterwards with the [evaluation methodology](evaluation.md) |
 
 The worker writes one PAGE XML file per ground-truth page: line polygons (stored, or computed by
 Kraken from the baselines), baselines and the reference text in diplomatic form. Reference lines with
@@ -68,7 +68,7 @@ TraPrInq) to limit the peak while saving. The worker logs a warning when availab
 estimate, and a process killed by the kernel is reported as *out of memory* with advice — this happened
 during development when the browser, API and four workers shared 8 GB with a training job.
 
-## Performance (measured here, 2 vCPU, no GPU)
+## Performance (measured on 2 vCPU, no GPU)
 
 One epoch over 50 lines of TraPrInq fine-tuning ≈ 70–100 s; preparation and registration add ≈ 30 s.
 A GPU worker (`training-worker` service) is strongly recommended for real projects.
@@ -79,3 +79,7 @@ TraPrInq V1 fine-tuned 1 epoch (lr 1e-4, seed 42) on 40 lines (train) with 10 li
 validation accuracy 95.57 %; test page (18 lines, never seen) CER 8.70 % — versus 8.32 % for the
 unmodified TraPrInq on the same page. One epoch on 40 lines does not improve the model; the
 platform reports this as measured. Identical results were obtained on repeated runs (deterministic).
+
+---
+
+[← Documentation index](README.md)

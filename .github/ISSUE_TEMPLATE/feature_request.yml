@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest an improvement or a new capability.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: Research task
+      description: What are you trying to accomplish? Describe the scholarly or archival need.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How could SCRIPTORIUM support it?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Current workaround or alternatives
+  - type: textarea
+    id: standards
+    attributes:
+      label: Standards or formats involved
+      description: For example TEI modules, ALTO/PAGE elements, IIIF, Unicode conventions.

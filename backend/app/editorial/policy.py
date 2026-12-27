@@ -1,4 +1,4 @@
-"""Transcription policies (master prompt §10).
+"""Transcription policies.
 
 A policy states the editorial conventions of a transcription. It is stored on the project
 (default), copied into each transcription at creation and recorded on every revision, so
