@@ -29,9 +29,10 @@ synchronised editor, measure accuracy against ground truth and publish standard,
 
 ## Demo
 
-[![Watch the one-minute demo: recognising and correcting a 1592 Inquisition trial](docs/media/scriptorium-demo-poster.jpg)](https://github.com/SeanMedeiros/scriptorium/raw/main/docs/media/scriptorium-demo.mp4)
+[![Watch the one-minute demo: recognising and correcting a 1592 Inquisition trial](docs/media/scriptorium-demo-poster.jpg)](https://cdn.jsdelivr.net/gh/SeanMedeiros/scriptorium@main/docs/media/scriptorium-demo.mp4)
 
-<sub>**Click the image to watch** (MP4, 1080p, 1 minute, with soundtrack). A four-page Inquisition
+<sub>**Click the image to watch in your browser** (1 minute, 1080p, with soundtrack) ·
+[download the MP4](https://github.com/SeanMedeiros/scriptorium/raw/main/docs/media/scriptorium-demo.mp4). A four-page Inquisition
 trial of 1592 (Águeda Moniz, PT/TT/TSO-IL/28/6750) is recognised with the TraPrInq model, corrected
 in the editor and exported as schema-validated TEI. The text shown is the model output before
 review.</sub>
