@@ -16,6 +16,7 @@ synchronised editor, measure accuracy against ground truth and publish standard,
 
 [Documentation](docs/README.md) ·
 [Getting started](docs/getting-started.md) ·
+[Screenshots](docs/screenshots.md) ·
 [Researcher guide](docs/researcher-guide.md) ·
 [Deployment](docs/deployment.md) ·
 [REST API](docs/api.md) ·
@@ -77,6 +78,8 @@ model output before review.
 <td><img src="docs/images/exports.jpg" alt="Batch export dialog with TEI, ALTO, PAGE, hOCR, DOCX and PDF"><br><sub><b>Exports.</b> Eight formats, configurable TEI mapping, validated XML.</sub></td>
 </tr>
 </table>
+
+More in the [screenshot tour](docs/screenshots.md).
 
 ## Supported models
 

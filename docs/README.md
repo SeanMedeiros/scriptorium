@@ -7,6 +7,7 @@ apply to everyone.
 
 | Page | What it covers |
 |---|---|
+| [Screenshots](screenshots.md) | A visual tour of the interface |
 | [Getting started](getting-started.md) | From an empty installation to a corrected, exported page in ten steps |
 | [Concepts](concepts.md) | Projects and collections, text layers, revisions, provenance, model statuses; glossary |
 | [Researcher guide](researcher-guide.md) | The transcription workspace, editorial markup, policies, history, layout editing, evaluation, comparison, exports, training |

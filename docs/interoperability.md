@@ -27,6 +27,9 @@
 
 Resolved annotations carry `modified` and an extension property `status: "resolved"`.
 
+![Annotations](images/annotations.jpg)
+*Project annotations, exportable as W3C Web Annotations.*
+
 ---
 
 [← Documentation index](README.md)

@@ -28,6 +28,9 @@ backups in [backup-recovery.md](backup-recovery.md).
 * Users manage their own sessions and password under *Settings*; a password change or reset revokes
   their other sessions.
 
+![Institution page](images/institution.jpg)
+*An institution: members and roles, invitations and storage policy.*
+
 ## Project roles
 
 | Role | View | Upload | Run recognition | Transcribe | Review | Export | Train models | Manage members |
@@ -73,6 +76,9 @@ grace period. Referenced research data, the immutable research record (recogniti
 ground truth, evaluation results) and the audit trail are never removed. Each applied run writes a
 `retention.run` audit record with what it removed.
 
+![Storage policy](images/storage-policy.jpg)
+*The storage policy of an institution, with usage computed from the database.*
+
 ## Malware scanning
 
 With `SCRIPTORIUM_MALWARE_SCANNER=clamd` (the Docker default) every uploaded document, model file
@@ -82,6 +88,9 @@ down, uploads are refused (`malware_scanner_unavailable`) and `/api/health/ready
 — restore the `clamav` service rather than disabling scanning. Keep freshclam updating signatures
 (the `clamav/clamav` image does so automatically).
 
+![Upload refused by the malware scanner](images/malware-refused.jpg)
+*An infected test file refused at upload; nothing is stored and the refusal is audited.*
+
 ## Audit log
 
 *Audit* (menu) lists every security- and research-relevant action: sign-ins, password changes,
@@ -89,6 +98,9 @@ uploads and refusals, recognition jobs, edits and reviews, exports and downloads
 installations and activations, policy changes, invitations, retention runs. Platform administrators
 see everything; institution administrators their institution; other users their projects and their
 own actions. The table is append-only at database level; include it in backups.
+
+![Audit log](images/audit-log.jpg)
+*The audit log. The table is append-only at database level.*
 
 ## Security status
 
@@ -114,6 +126,12 @@ Details: [models.md](models.md) and [training.md](training.md).
   status, validated models, storage used, line review status, CER/WER from stored evaluations only.
 * **Project report** (*Project → Report*, JSON/CSV) and **institution report**
   (`GET /api/v1/institutions/{id}/report`, institution administrators).
+
+![Dashboard](images/dashboard.jpg)
+*The dashboard. Every figure is computed from database records.*
+
+![Dashboard in Portuguese](images/dashboard-pt.jpg)
+*The same dashboard in Portuguese. The interface is also available in French.*
 
 ---
 

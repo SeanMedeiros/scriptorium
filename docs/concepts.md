@@ -92,6 +92,9 @@ Every line can be traced back through the chain:
 The **Provenance** panel in the editor, the JSON export and the TEI header carry this
 information, so a published transcription can be cited and reproduced.
 
+![Provenance panel](images/provenance.jpg)
+*The provenance panel of a transcription.*
+
 ## Models
 
 A **model** corresponds to one Zenodo concept record (all its versions). Each installed file is a

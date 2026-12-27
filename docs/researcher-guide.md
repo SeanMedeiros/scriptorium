@@ -9,6 +9,9 @@ polygons; the right panel the lines. Selecting a line highlights its polygon and
 Keyboard: `Enter`/`↓` next line · `Shift+Enter`/`↑` previous · `Ctrl+Z` undo · `Ctrl+Shift+Z` redo.
 Changes are saved automatically ~1.5 s after you stop typing; each save is a numbered revision.
 
+![Transcription workspace](images/workspace.jpg)
+*The two-panel workspace: page image with line polygons on the left, editable lines on the right.*
+
 ## Layers
 
 | Layer | Where | Rule |
@@ -33,6 +36,9 @@ Changes are saved automatically ~1.5 s after you stop typing; each save is a num
 Literal braces: `\{ \}`. Select text and use the toolbar to wrap it. Invalid markup is
 flagged in red and **not saved** until fixed.
 
+![Editing with editorial markup](images/editing.jpg)
+*The markup toolbar and a line being corrected.*
+
 ## Policies
 
 Each project has a transcription policy (type, Unicode form for typed text, abbreviations,
@@ -47,15 +53,27 @@ expanded automatically.
 text (character diff). **Line history** shows every version of one line; *Restore* creates a new
 revision with the old text.
 
+![Viewing a past revision](images/past-revision.jpg)
+*A past revision opened read-only, with the list of revisions.*
+
+![Comparing revisions](images/revision-compare.jpg)
+*Character-level comparison between a revision and the current text.*
+
 ## Conflicts
 
 If a colleague changed the same line since you opened it, the save is refused and a banner shows
 both versions; choose **Use mine** or **Use theirs**.
 
+![Edit conflict banner](images/edit-conflict.jpg)
+*A conflicting edit: both versions are shown and the editor chooses.*
+
 ## Layout
 
 **Edit layout** lets you delete lines or draw a new baseline (click points, double-click to
 finish) and re-run recognition. A new segmentation is created; the previous one is kept.
+
+![Layout editing](images/layout-edit.jpg)
+*Layout editing: deleting lines and drawing new baselines before re-recognition.*
 
 ## Ground truth and evaluation (project → Evaluation)
 
@@ -67,12 +85,18 @@ finish) and re-run recognition. A new segmentation is created; the previous one 
    (from the document's recorded years), manuscript/print, document type, split or dataset.
    Methodology: `docs/evaluation.md`.
 
+![Evaluation tab](images/evaluation.jpg)
+*Ground-truth datasets, evaluation runs and aggregated results.*
+
 ## Comparing models (page → Compare models)
 
 Choose a segmentation (an imported ground-truth segmentation gives line-aligned CER/WER) and 2–6
 models. The comparison shows processing time, each model's output with differences highlighted, and
 the share of characters on which models disagree (not an accuracy). Pick the preferred output line by
 line and **Create combined transcription**: every line remembers which model it came from.
+
+![Model comparison](images/model-comparison.jpg)
+*Two models on the same page and segmentation, compared line by line against ground truth.*
 
 ## Exports
 
@@ -85,6 +109,12 @@ line and **Create combined transcription**: every line remembers which model it 
   Kraken version, configuration, contributors, policy and review statistics.
 * **Report** tab: counts, review progress, models used, contributors and evaluation results (CSV).
 
+![Batch export](images/exports.jpg)
+*Batch export of a collection with the TEI mapping options and validation results.*
+
+![Project report](images/project-report.jpg)
+*The project report: counts, review progress, models used and evaluation results.*
+
 ## Training a model (project → Training & models)
 
 1. In **Evaluation**, build a dataset with `train`, `validation` and `test` ground-truth pages.
@@ -95,6 +125,9 @@ line and **Create combined transcription**: every line remembers which model it 
 4. Prepare a publication (draft) and, as PI, approve it to obtain a Zenodo-ready package.
    Details: `docs/training.md`.
 
+![Training job](images/training-job.jpg)
+*A fine-tuning job: learning curve, checkpoints, configuration and log.*
+
 ## Annotations and analytics
 
 * **Annotations** tab: every comment, query and palaeographic note of the project, filterable,
@@ -102,6 +135,15 @@ line and **Create combined transcription**: every line remembers which model it 
 * **Evaluation → Error analysis**: most frequent character substitutions, CER by line length, and a
   reliability diagram comparing model confidence with measured accuracy.
 * Document page → **IIIF manifest**: the pages with their transcription for IIIF viewers.
+
+![Comments on a line](images/comments.jpg)
+*Comments attached to a line in the workspace.*
+
+![Annotations tab](images/annotations.jpg)
+*All annotations of a project, filterable and exportable as W3C Web Annotations.*
+
+![Error analysis](images/analytics.jpg)
+*Error analysis: frequent substitutions, CER by line length and a reliability diagram.*
 
 ---
 
