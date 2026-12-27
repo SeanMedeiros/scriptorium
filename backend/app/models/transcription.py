@@ -1,6 +1,6 @@
 """Human transcription: working transcriptions, immutable revisions, line versions, annotations.
 
-Layers per line (master prompt §9):
+Layers per line:
 1. original HTR output        → line_recognitions.text (immutable, never copied over)
 2. researcher-corrected text  → line_versions.text (editorial markup v1)
 3. editorially normalised     → line_versions.normalized_text (entered by the researcher)

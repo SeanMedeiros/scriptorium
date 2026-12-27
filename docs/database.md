@@ -1,7 +1,7 @@
 # Database architecture
 
 PostgreSQL 16, schema managed exclusively by Alembic migrations (`backend/alembic/versions`, one
-revision per phase plus the Phase 7 index migration). `tests/test_migrations.py` verifies that the
+revision per development milestone plus an index migration). `tests/test_migrations.py` verifies that the
 migrations and the SQLAlchemy models describe the same schema, and every test run builds the schema
 from the migrations (never `create_all`), so migrations are exercised continuously.
 
@@ -53,7 +53,7 @@ recognition and model version they scored.
 ## Indexing
 
 Primary keys are UUIDs (application-generated). Every foreign-key column used by joins, cascades,
-history queries or retention checks is indexed (Phase 7 audit, `docs/performance.md`); listing
+history queries or retention checks is indexed (see [performance.md](performance.md#3-database)); listing
 queries are covered by indexes on their filter columns. Columns referencing `users` are deliberately
 unindexed (accounts are deactivated, not deleted).
 
@@ -100,5 +100,9 @@ Schema revision `7a1c3e9d5b20` — 35 tables.
 | `users` | 12 | — | 2 |  |
 
 Foreign keys to `users` (authors, creators, approvers) are omitted from the reference column for
-readability. Regenerate this catalogue from a migrated database with the query in the Phase 7 report
+readability. Regenerate this catalogue from a migrated database with the query in the [release report](reports/phase-7.md)
 evidence, or inspect it with `\d+ <table>` in `psql`.
+
+---
+
+[← Documentation index](README.md)

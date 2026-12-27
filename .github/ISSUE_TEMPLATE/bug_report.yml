@@ -1,0 +1,59 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem. Please do **not** attach archival documents or personal
+        data you are not allowed to share. For security vulnerabilities, follow SECURITY.md instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a project…
+        2. Run recognition with…
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: request_id
+    attributes:
+      label: Request ID or error code
+      description: Shown in error messages and in the X-Request-ID response header.
+  - type: input
+    id: version
+    attributes:
+      label: SCRIPTORIUM version or commit
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Deployment
+      options:
+        - Docker Compose
+        - Native installation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Recognition model and version (if relevant)
+      placeholder: TraPrInq V1 (10.5281/zenodo.14543904)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: API or worker log lines around the error. Remove secrets and personal data.
+      render: text

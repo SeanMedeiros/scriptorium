@@ -36,7 +36,26 @@ normalisation options and the methodology version.
 
 Model confidence values are never used in, or presented as, accuracy.
 
-## Demonstration (real data, 2026-11-18)
+## Published evaluation (60 pages)
+
+An evaluation of two models on two collections, run entirely through the platform, is published as
+a reproducible package: data selection, ground truth references, configuration, per-line results
+and scripts ([10.5281/zenodo.24374229](https://doi.org/10.5281/zenodo.24374229)). Thirty pages
+were sampled from each collection (seed 20261119) and recognised on the ground-truth segmentation.
+
+| Collection | Model | CER (default, 95 % CI) | CER (relaxed) | WER |
+|---|---|---|---|---|
+| Portuguese Inquisition trials (TraPrInq validation set) | TraPrInq V1 | 4.18 % [3.07–5.63] | 2.94 % | 15.08 % |
+| | CATMuS Medieval 1.6.2 | 55.96 % | — | — |
+| Medieval Portuguese charters (iForal) | CATMuS Medieval 1.6.2 | 23.22 % [20.53–26.12] | 15.71 % | 66.34 % |
+| | TraPrInq V1 | 48.29 % | — | — |
+
+The better-suited model had the lower CER on all 30 pages of each collection. The difference
+between the default and relaxed normalisation shows how much of the measured error comes from
+transcription conventions rather than misreadings. The normalisation profiles are documented in the
+package.
+
+## Worked example (one page)
 
 Page PT/TT/TSO-IL/28/7926 m0052 (Torre do Tombo), Transkribus ground truth from the TraPrInq
 `Validation_Set_FINAL` (Zenodo 13986218), 18 lines, 517 reference characters, NFC:
@@ -49,3 +68,7 @@ Page PT/TT/TSO-IL/28/7926 m0052 (Torre do Tombo), Transkribus ground truth from 
 One page is not a benchmark; and the model record does not state whether these validation pages were
 excluded from training. The CATMuS figure illustrates a model applied outside its documented scope
 (medieval manuscripts), not a defect of the model.
+
+---
+
+[← Documentation index](README.md)

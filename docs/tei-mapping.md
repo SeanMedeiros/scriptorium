@@ -39,3 +39,7 @@ claim conformance to a project-specific customisation (ODD).
 `tei_abbreviations` = `choice` (default) | `abbr` | `expan`; `tei_cert` (bool);
 `tei_facsimile` (default true); `tei_normalized` (default false); `tei_notes` (default true).
 The `layer` is `corrected` (markup encoded) or `htr` (model output, plain text).
+
+---
+
+[← Documentation index](README.md)

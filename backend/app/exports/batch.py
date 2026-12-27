@@ -1,4 +1,4 @@
-"""Batch export of a document or a collection as a ZIP archive with a manifest (master prompt §13).
+"""Batch export of a document or a collection as a ZIP archive with a manifest.
 
 Archive layout::
 

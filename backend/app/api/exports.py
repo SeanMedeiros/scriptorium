@@ -1,4 +1,4 @@
-"""Exports (master prompt §13) and provenance records (§19)."""
+"""Exports and provenance records."""
 from __future__ import annotations
 
 import json

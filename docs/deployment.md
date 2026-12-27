@@ -4,11 +4,11 @@ This guide covers an institutional deployment with Docker Compose (reference top
 checks to run before opening the service to researchers. Native (non-container) installation for
 development is described in [installation.md](installation.md).
 
-> **Verification status.** The Compose file is validated with `docker compose config` and every
-> service command is exercised natively by the test suites (API, recognition/models/training workers,
-> scheduler, web, real ClamAV daemon). The images themselves could not be built in the development
-> environment because Docker Hub is blocked there: build and smoke-test them in your infrastructure
-> (checklist below) before production use.
+> **Before production.** The Compose file is validated with `docker compose config`, and every
+> service command is exercised by the test suites (API, recognition, models and training workers,
+> scheduler, web application, real ClamAV daemon). The container images are not yet built by
+> continuous integration: build and smoke-test them in your infrastructure with the
+> [checklist](#6-pre-production-checklist) below before opening the service.
 
 ## 1. Topology
 
@@ -55,7 +55,7 @@ ClamAV mirrors, and SMTP).
 ## 3. Install
 
 ```bash
-git clone … scriptorium && cd scriptorium
+git clone https://github.com/SeanMedeiros/scriptorium.git && cd scriptorium
 cp deploy/.env.example deploy/.env
 # Generate every secret:  python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 #   SCRIPTORIUM_SECRET_KEY, POSTGRES_PASSWORD, REDIS_PASSWORD, MINIO_ROOT_PASSWORD
@@ -150,3 +150,7 @@ cookies, the file mail backend or a wildcard CORS origin.
   activate new versions explicitly.
 * **Scaling**: add `worker` replicas for recognition throughput (each processes one page at a time);
   keep exactly one `scheduler`.
+
+---
+
+[← Documentation index](README.md)

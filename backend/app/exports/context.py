@@ -1,4 +1,4 @@
-"""Collect everything an export needs for one page, with complete provenance (master prompt §13, §19).
+"""Collect everything an export needs for one page, with complete provenance.
 
 Text layers (``layer`` option):
 * ``htr``        — the recognition output exactly as produced by the model (immutable)

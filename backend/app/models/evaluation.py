@@ -1,6 +1,6 @@
 """Research tools (Phase 5): ground truth, evaluation, model comparison and exports.
 
-Ground truth (master prompt §11)
+Ground truth
 * An evaluation dataset belongs to a project and groups ground-truth pages, each assigned to
   exactly one split (train / validation / test).
 * A ground-truth page is an immutable snapshot: a segmentation (lines with coordinates) and one
