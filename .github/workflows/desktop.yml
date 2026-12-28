@@ -8,6 +8,11 @@ name: Desktop installers
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Attach the installers to this existing release (for example v0.2.0); empty: build only"
+        required: false
+        default: ""
   push:
     tags: ["v*"]
   release:
@@ -129,7 +134,9 @@ jobs:
   release:
     name: Attach installers to the release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+    env:
+      TAG: ${{ inputs.release_tag || github.ref_name }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -137,7 +144,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Release notes from the changelog
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${TAG#v}"
           awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on' CHANGELOG.md > notes.md
           cat >> notes.md <<'EOF'
 
@@ -160,7 +167,8 @@ jobs:
         run: cd installers && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
-          name: SCRIPTORIUM ${{ github.ref_name }}
+          tag_name: ${{ env.TAG }}
+          name: SCRIPTORIUM ${{ env.TAG }}
           body_path: notes.md
           files: installers/*
           fail_on_unmatched_files: true
