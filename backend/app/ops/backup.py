@@ -70,8 +70,10 @@ def _libpq(url: str) -> tuple[str, dict]:
     env = dict(os.environ)
     if u.password:
         env["PGPASSWORD"] = unquote(u.password)
-    netloc = (f"{unquote(u.username)}@" if u.username else "") + (u.hostname or "localhost") + (f":{u.port}" if u.port else "")
-    return f"postgresql://{netloc}{u.path}", env
+    socket_dir = "host=" in (u.query or "")  # Unix-socket connection, e.g. the embedded server of SCRIPTORIUM Desktop
+    host = u.hostname or ("" if socket_dir else "localhost")
+    netloc = (f"{unquote(u.username)}@" if u.username else "") + host + (f":{u.port}" if u.port else "")
+    return f"postgresql://{netloc}{u.path}" + (f"?{u.query}" if u.query else ""), env
 
 
 def _sha256_file(p: Path) -> str:

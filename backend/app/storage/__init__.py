@@ -93,19 +93,27 @@ class LocalFilesystemBackend:
             return StoredObject(key, digest, size)
         path.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".upload-")
+        # On Windows a read-only file cannot be deleted, and hard links share the attribute: the
+        # temporary name is removed first and the object made read-only afterwards.
+        windows = os.name == "nt"
+        linked = False
         try:
             with os.fdopen(fd, "wb") as out:
                 shutil.copyfileobj(spool, out, CHUNK)
                 out.flush()
                 os.fsync(out.fileno())
-            os.chmod(tmp, 0o440)  # read-only on disk
+            if not windows:
+                os.chmod(tmp, 0o440)  # read-only on disk
             os.link(tmp, path)  # atomic, fails if a concurrent writer won
+            linked = True
         except FileExistsError:
             pass
         finally:
             spool.close()
             if os.path.exists(tmp):
                 os.unlink(tmp)
+        if linked and windows:
+            os.chmod(path, 0o440)
         return StoredObject(key, digest, size)
 
     def open(self, key: str) -> BinaryIO:

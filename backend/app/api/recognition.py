@@ -243,9 +243,10 @@ def cancel_job(job_id: uuid.UUID, request: Request, user: CurrentUser, db: DB):
                  entity_id=j.id, project_id=j.project_id, details={"previous_status": was.value})
     db.commit()
     if was == JobStatus.QUEUED:
-        from app.worker.celery_app import celery_app
+        from app.worker.celery_app import REMOTE_CONTROL, celery_app
 
-        celery_app.control.revoke(str(j.id))
+        if REMOTE_CONTROL:  # otherwise the worker skips the job when it sees the cancelled status
+            celery_app.control.revoke(str(j.id))
     db.refresh(j)
     return _job_out(db, j)
 

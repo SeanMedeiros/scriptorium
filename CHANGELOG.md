@@ -6,6 +6,21 @@ All notable changes to SCRIPTORIUM are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+* **SCRIPTORIUM Desktop** for Windows, macOS (Apple silicon) and Linux: a single-user installation
+  that runs the whole platform on one computer, offline once models are installed, with an
+  embedded PostgreSQL 16, Celery on PostgreSQL, Kraken and an Electron window. Installers are built
+  and tested on each system by the `desktop` workflow and attached to releases
+  ([docs/desktop.md](docs/desktop.md)).
+* Settings `SCRIPTORIUM_CELERY_BROKER_URL`, `SCRIPTORIUM_CELERY_RESULT_BACKEND` and
+  `SCRIPTORIUM_THROTTLE_BACKEND`, so the platform can run without Redis.
+
+### Fixed
+
+* Local storage works on Windows (read-only objects are no longer deleted through a hard link).
+* Backups accept Unix-socket database URLs.
+
 ### Documentation
 
 * New README with feature overview, screenshots, supported models and documentation map.

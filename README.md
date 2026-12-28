@@ -16,6 +16,7 @@ synchronised editor, measure accuracy against ground truth and publish standard,
 
 [Documentation](docs/README.md) ·
 [Getting started](docs/getting-started.md) ·
+[Desktop](docs/desktop.md) ·
 [Demo](#demo) ·
 [Screenshots](docs/screenshots.md) ·
 [Researcher guide](docs/researcher-guide.md) ·
@@ -99,6 +100,13 @@ See [Recognition models](docs/models.md).
 
 ## Quick start
 
+### SCRIPTORIUM Desktop (one researcher, one computer)
+
+Download the installer for **Windows**, **macOS (Apple silicon)** or **Linux** from the
+[releases page](https://github.com/SeanMedeiros/scriptorium/releases), install it and start
+SCRIPTORIUM. Everything runs on your computer, offline once a model is installed: no server, Docker
+or configuration. See [SCRIPTORIUM Desktop](docs/desktop.md).
+
 ### Docker Compose (recommended for institutions)
 
 ```bash
@@ -133,7 +141,7 @@ administrator.** Then install a model (*Models → Install from Zenodo*) and fol
 | For | Start with |
 |---|---|
 | Researchers and editors | [Getting started](docs/getting-started.md) · [Concepts](docs/concepts.md) · [Researcher guide](docs/researcher-guide.md) · [Evaluation methodology](docs/evaluation.md) · [TEI mapping](docs/tei-mapping.md) |
-| Administrators | [Deployment](docs/deployment.md) · [Configuration](docs/configuration.md) · [Administrator guide](docs/admin-guide.md) · [Models](docs/models.md) · [Backup and recovery](docs/backup-recovery.md) · [Troubleshooting](docs/troubleshooting.md) |
+| Administrators | [Desktop edition](docs/desktop.md) · [Deployment](docs/deployment.md) · [Configuration](docs/configuration.md) · [Administrator guide](docs/admin-guide.md) · [Models](docs/models.md) · [Backup and recovery](docs/backup-recovery.md) · [Troubleshooting](docs/troubleshooting.md) |
 | Developers | [Architecture](docs/architecture.md) · [Development guide](docs/development.md) · [REST API](docs/api.md) · [Database](docs/database.md) · [Contributing](CONTRIBUTING.md) |
 
 The full index is in [docs/README.md](docs/README.md).

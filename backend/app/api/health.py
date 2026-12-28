@@ -54,7 +54,10 @@ def ready():
         return {"scanner": "clamd", "version": malware.ping()}
 
     run("database", db)
-    run("redis", redis)
+    from app.config import get_settings as _gs
+
+    if _gs().uses_redis:
+        run("redis", redis)
     run("storage", storage)
     run("malware_scanner", malware_scanner)
     ok = all(c["status"] == "ok" for c in checks.values())

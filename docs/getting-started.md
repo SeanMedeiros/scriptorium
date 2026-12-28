@@ -3,8 +3,8 @@
 This walkthrough takes you from an empty installation to a corrected page exported as TEI. It
 takes about fifteen minutes, most of it spent waiting for the model download.
 
-You need a running instance. To run one on your own computer, use either the
-[Docker Compose deployment](deployment.md) or the [native installation](installation.md).
+You need a running instance. On your own computer, the simplest is
+[SCRIPTORIUM Desktop](desktop.md); servers use the [Docker Compose deployment](deployment.md).
 
 ## 1. Create the administrator account
 

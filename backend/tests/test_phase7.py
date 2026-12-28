@@ -277,8 +277,11 @@ def test_backup_restore_round_trip_is_verified_and_tamper_evident(ws, tmp_path):
     assert man["fingerprint"]["documents"] == 1 and man["objects"] >= 1
     assert bk.verify_set(src_set)["files_verified"] == len((src_set / "SHA256SUMS").read_text().splitlines())
 
-    target = s.database_url.rsplit("/", 1)[0] + "/scriptorium_test_restore"
-    admin_uri, env = bk._libpq(s.database_url.rsplit("/", 1)[0] + "/postgres")
+    from sqlalchemy.engine import make_url
+
+    base = make_url(s.database_url)  # also works for Unix-socket URLs (?host=/run/…)
+    target = base.set(database="scriptorium_test_restore").render_as_string(hide_password=False)
+    admin_uri, env = bk._libpq(base.set(database="postgres").render_as_string(hide_password=False))
     with psycopg.connect(admin_uri, password=env.get("PGPASSWORD"), autocommit=True) as c:
         c.execute("DROP DATABASE IF EXISTS scriptorium_test_restore")
         c.execute("CREATE DATABASE scriptorium_test_restore")

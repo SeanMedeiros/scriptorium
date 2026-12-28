@@ -14,12 +14,19 @@ _DEV_SECRET = "dev-insecure-secret-change-me-0123456789abcdef"  # nosec B105 —
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="SCRIPTORIUM_", env_file=".env", extra="ignore")
 
-    environment: Literal["development", "test", "production"] = "development"
+    # "desktop": single-user installation on a personal computer (SCRIPTORIUM Desktop, see docs/desktop.md).
+    environment: Literal["development", "test", "production", "desktop"] = "development"
     app_name: str = "SCRIPTORIUM"
     public_base_url: str = "http://localhost:3000"
 
     database_url: str = "postgresql+psycopg://scriptorium:scriptorium_dev@localhost:5432/scriptorium"
     redis_url: str = "redis://localhost:6379/0"
+    # Task broker and result backend. Default: Redis (redis_url). SCRIPTORIUM Desktop uses the
+    # PostgreSQL-backed transports instead (sqla+postgresql+psycopg://… and db+postgresql+psycopg://…).
+    celery_broker_url: str | None = None
+    celery_result_backend: str | None = None
+    # Login throttling store: "redis" (shared by API replicas) or "memory" (single API process only).
+    throttle_backend: Literal["redis", "memory"] = "redis"
 
     secret_key: str = _DEV_SECRET
     access_token_ttl_seconds: int = 15 * 60
@@ -106,7 +113,25 @@ class Settings(BaseSettings):
                 raise ValueError("Use SCRIPTORIUM_MAIL_BACKEND=smtp in production")
             if "*" in self.cors_origins:
                 raise ValueError("SCRIPTORIUM_CORS_ORIGINS must not contain '*' in production (credentials are sent)")
+        if self.environment == "desktop":
+            if self.secret_key == _DEV_SECRET or len(self.secret_key) < 32:
+                raise ValueError("SCRIPTORIUM Desktop generates its own secret key; SCRIPTORIUM_SECRET_KEY is missing")
+            if self.throttle_backend == "redis" and not self.redis_url:
+                raise ValueError("SCRIPTORIUM_THROTTLE_BACKEND must be 'memory' without Redis")
         return self
+
+    @property
+    def broker_url(self) -> str:
+        return self.celery_broker_url or self.redis_url
+
+    @property
+    def result_backend_url(self) -> str:
+        return self.celery_result_backend or self.redis_url
+
+    @property
+    def uses_redis(self) -> bool:
+        return (self.throttle_backend == "redis" or self.broker_url.startswith("redis")
+                or self.result_backend_url.startswith("redis"))
 
 
 @lru_cache

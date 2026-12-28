@@ -27,7 +27,7 @@ Generate secrets with `python3 -c "import secrets; print(secrets.token_urlsafe(4
 
 | Variable | Default | Description |
 |---|---|---|
-| `SCRIPTORIUM_ENVIRONMENT` | `development` | `development`, `test` or `production` (enables the guards above) |
+| `SCRIPTORIUM_ENVIRONMENT` | `development` | `development`, `test`, `production` (enables the guards above) or `desktop` (set by [SCRIPTORIUM Desktop](desktop.md)) |
 | `SCRIPTORIUM_PUBLIC_BASE_URL` | `http://localhost:3000` | Public address of the web application, used in e-mailed links |
 | `SCRIPTORIUM_LOG_LEVEL` | `INFO` | Log level of the JSON logs written to standard output |
 | `SCRIPTORIUM_CORS_ORIGINS` | `["http://localhost:3000"]` | Origins allowed to call the API with credentials (JSON list) |
@@ -39,6 +39,9 @@ Generate secrets with `python3 -c "import secrets; print(secrets.token_urlsafe(4
 |---|---|---|
 | `SCRIPTORIUM_DATABASE_URL` | `postgresql+psycopg://scriptorium:scriptorium_dev@localhost:5432/scriptorium` | SQLAlchemy URL of the PostgreSQL 16 database |
 | `SCRIPTORIUM_REDIS_URL` | `redis://localhost:6379/0` | Redis used as Celery broker and result backend and for login throttling |
+| `SCRIPTORIUM_CELERY_BROKER_URL` | Redis URL | Task broker. `sqla+postgresql+psycopg://…` uses PostgreSQL instead of Redis (no remote control: cancellation relies on job status) |
+| `SCRIPTORIUM_CELERY_RESULT_BACKEND` | Redis URL | Result backend, for example `db+postgresql+psycopg://…` |
+| `SCRIPTORIUM_THROTTLE_BACKEND` | `redis` | Login throttling store: `redis` (shared by API replicas) or `memory` (one API process only) |
 
 ## Authentication and accounts
 
