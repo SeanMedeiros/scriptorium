@@ -42,20 +42,6 @@
     ],
     "extraResources": [
       {
-        "from": "build/python",
-        "to": "python",
-        "filter": [
-          "**/*"
-        ]
-      },
-      {
-        "from": "build/backend",
-        "to": "backend",
-        "filter": [
-          "**/*"
-        ]
-      },
-      {
         "from": "build/web",
         "to": "web",
         "filter": [
