@@ -1,6 +1,6 @@
 # SCRIPTORIUM documentation
 
-Documentation for SCRIPTORIUM 0.1.0. Start with the section for your role; the reference pages
+Documentation for SCRIPTORIUM 0.2.0. Start with the section for your role; the reference pages
 apply to everyone.
 
 ## Researchers and editors

@@ -167,18 +167,22 @@ Details and design decisions: [Architecture](docs/architecture.md).
 
 ## Project status
 
-SCRIPTORIUM **0.1.0** is the first public release. The full workflow (upload → segmentation and
-recognition → correction → evaluation → export) is covered by automated backend, frontend and
-browser end-to-end tests run against real PostgreSQL, Redis, Celery, ClamAV and Kraken with the
-TraPrInq and CATMuS models.
+SCRIPTORIUM **0.2.0** adds the desktop edition for Windows, macOS and Linux to the server platform
+released in 0.1.0. The full workflow (upload → segmentation and recognition → correction →
+evaluation → export) is covered by automated backend, frontend and browser end-to-end tests run
+against real PostgreSQL, Redis, Celery, ClamAV and Kraken with the TraPrInq and CATMuS models. The
+desktop installers are built on each operating system by continuous integration, which runs real
+recognition with the bundled runtime and starts the installed application before publishing them.
 
 Known limitations:
 
-* Container images are defined and the Compose file is validated, but there is no continuous
-  integration yet. Build and smoke-test the images in your infrastructure before production
+* The server container images are defined and the Compose file is validated, but they are not yet
+  built by continuous integration. Build and smoke-test them in your infrastructure before production
   (see the [pre-production checklist](docs/deployment.md#6-pre-production-checklist)).
 * GPU execution is supported by configuration but has not been tested.
 * Single sign-on (SAML/OIDC) is not yet available.
+* The desktop installers are not code-signed yet; Windows and macOS ask for confirmation at the
+  first start ([details](docs/desktop.md#download-and-install)).
 
 Changes between versions are listed in the [changelog](CHANGELOG.md). The development record, with
 the test evidence for every milestone, is in [docs/reports](docs/reports/README.md).
@@ -194,7 +198,7 @@ vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 If you use SCRIPTORIUM in your research, please cite it:
 
 > Medeiros Souza, S. C. (2026). *SCRIPTORIUM — Historical Document Intelligence Platform*
-> (Version 0.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24371825
+> (Version 0.2.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24371825
 
 The concept DOI above always resolves to the latest version. APA and BibTeX are available from the
 **Cite this repository** button on GitHub ([`CITATION.cff`](CITATION.cff)). Please also cite the
