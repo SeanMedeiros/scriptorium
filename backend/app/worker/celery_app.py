@@ -2,7 +2,11 @@
 * ``default``      – light housekeeping
 * ``recognition``  – Kraken segmentation/recognition (CPU/GPU heavy)
 * ``models``       – model download/installation/validation (network, disk)
-Training (Phase 6) runs on its own queue `training`, served by a dedicated worker.
+* ``training``     – model fine-tuning, served by a dedicated worker
+
+The broker is Redis by default. SCRIPTORIUM Desktop uses kombu's SQLAlchemy transport on the
+embedded PostgreSQL server instead, which has no broadcast channel: remote control is disabled there
+and cancellation relies on the job status checked by the worker.
 """
 from __future__ import annotations
 
@@ -14,7 +18,8 @@ from kombu import Queue
 from app.config import get_settings
 
 s = get_settings()
-celery_app = Celery("scriptorium", broker=s.redis_url, backend=s.redis_url, include=["app.worker.tasks"])
+celery_app = Celery("scriptorium", broker=s.broker_url, backend=s.result_backend_url, include=["app.worker.tasks"])
+REMOTE_CONTROL = s.broker_url.startswith(("redis", "amqp"))
 celery_app.conf.update(
     task_queues=[Queue("default"), Queue("recognition"), Queue("models"), Queue("training")],
     task_default_queue="default",
@@ -38,7 +43,13 @@ celery_app.conf.update(
         "data-retention": {"task": "maintenance.retention", "schedule": float(get_settings().retention_interval_seconds)},
     },
     task_eager_propagates=True,
+    worker_enable_remote_control=REMOTE_CONTROL,
 )
+if s.broker_url.startswith("sqla+"):
+    # This transport passes its options to SQLAlchemy's create_engine, so the Redis visibility timeout
+    # must not be sent. It polls the queue every second and has no visibility timeout: stale jobs are
+    # recovered by the application's own heartbeat mechanism.
+    celery_app.conf.broker_transport_options = {}
 
 
 @celery_app.task(name="system.ping")

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>SCRIPTORIUM</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f7f5f0; color: #1e1c19;
+    font: 14px/1.4 -apple-system, "Segoe UI", system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 1px solid #e2ddd2; box-sizing: border-box; -webkit-app-region: drag; }
+  img { width: 72px; height: 72px; }
+  h1 { font: 600 22px/1.2 Georgia, "Times New Roman", serif; letter-spacing: .04em; margin: 14px 0 2px; }
+  .sub { color: #6e685e; font-size: 12px; }
+  .bar { width: 220px; height: 3px; background: #e2ddd2; border-radius: 2px; overflow: hidden; margin: 26px 0 10px; }
+  .bar i { display: block; width: 40%; height: 100%; background: #23395b; border-radius: 2px;
+    animation: slide 1.4s ease-in-out infinite; }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  #status { color: #45413a; font-size: 12px; min-height: 17px; }
+  .note { color: #6e685e; font-size: 11px; margin-top: 4px; }
+</style>
+</head>
+<body>
+  <img src="assets/icon-256.png" alt="">
+  <h1>SCRIPTORIUM</h1>
+  <div class="sub">Historical Document Intelligence Platform</div>
+  <div class="bar"><i></i></div>
+  <div id="status">Starting</div>
+  <div class="note">The first start prepares the database and takes a little longer.</div>
+<script>
+  window.setStatus = (m) => { document.getElementById("status").textContent = m + "…"; };
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+{
+  "name": "scriptorium-desktop",
+  "productName": "SCRIPTORIUM",
+  "version": "0.2.0",
+  "description": "SCRIPTORIUM Desktop — Historical Document Intelligence Platform",
+  "author": {
+    "name": "Sean Carlos Medeiros Souza",
+    "email": "scmedeirossouza@gmail.com"
+  },
+  "homepage": "https://github.com/SeanMedeiros/scriptorium",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SeanMedeiros/scriptorium.git",
+    "directory": "desktop"
+  },
+  "license": "Apache-2.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "selftest": "electron . --selftest",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "org.scriptorium.desktop",
+    "productName": "SCRIPTORIUM",
+    "copyright": "Copyright (C) 2026 Sean Carlos Medeiros Souza",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build-resources"
+    },
+    "files": [
+      "main.js",
+      "splash.html",
+      "assets/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/python",
+        "to": "python",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "build/backend",
+        "to": "backend",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "build/web",
+        "to": "web",
+        "filter": [
+          "**/*",
+          ".next/**/*"
+        ]
+      }
+    ],
+    "asar": true,
+    "afterPack": "scripts/after-pack.js",
+    "compression": "normal",
+    "artifactName": "SCRIPTORIUM-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "SCRIPTORIUM",
+      "license": "../LICENSE",
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.education",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "title": "SCRIPTORIUM ${version}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "executableName": "scriptorium",
+      "category": "Science",
+      "synopsis": "Historical manuscript transcription with Kraken HTR/OCR",
+      "maintainer": "Sean Carlos Medeiros Souza <scmedeirossouza@gmail.com>",
+      "desktopName": "scriptorium.desktop",
+      "syncDesktopName": true
+    }
+  }
+}

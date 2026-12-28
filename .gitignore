@@ -15,3 +15,8 @@ frontend/tsconfig.tsbuildinfo
 .ruff_cache/
 *.egg-info/
 docs/evidence/**/*.log.bak
+
+# build artefacts
+backend/build/
+*.egg-info/
+dump.rdb
