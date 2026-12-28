@@ -3,12 +3,15 @@ name: Desktop installers
 # Builds SCRIPTORIUM Desktop for Windows, macOS (Apple silicon) and Linux. Each runner prepares the
 # bundled runtime, runs a real end-to-end smoke test on it (embedded PostgreSQL, TraPrInq downloaded
 # from Zenodo, Kraken recognition, TEI/PAGE export), packages the installers and starts the packaged
-# app in self-test mode. Tagged releases (v*) get the installers attached.
+# app in self-test mode. Tagged releases (v*) get the installers attached, including releases
+# published from GitHub's web interface.
 
 on:
   workflow_dispatch:
   push:
     tags: ["v*"]
+  release:
+    types: [published]
   pull_request:
     paths: ["desktop/**", "backend/app/desktop.py", ".github/workflows/desktop.yml"]
 
