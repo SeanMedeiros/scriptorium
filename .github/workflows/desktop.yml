@@ -87,6 +87,27 @@ jobs:
           SCRIPTORIUM_DATA_DIR: ${{ runner.temp }}/scriptorium-selftest
         run: ${{ matrix.selftest }}
 
+      - name: Install the installer and self-test the installed application
+        working-directory: desktop
+        env:
+          SCRIPTORIUM_DATA_DIR: ${{ runner.temp }}/scriptorium-installed
+        run: |
+          case "$RUNNER_OS" in
+            Windows)
+              ./dist/SCRIPTORIUM-*-win-x64.exe //S
+              "$LOCALAPPDATA/Programs/SCRIPTORIUM/SCRIPTORIUM.exe" --selftest ;;
+            macOS)
+              hdiutil attach -nobrowse -mountpoint /Volumes/scriptorium dist/SCRIPTORIUM-*-mac-arm64.dmg
+              cp -R /Volumes/scriptorium/SCRIPTORIUM.app "$RUNNER_TEMP/"
+              hdiutil detach /Volumes/scriptorium
+              "$RUNNER_TEMP/SCRIPTORIUM.app/Contents/MacOS/SCRIPTORIUM" --selftest ;;
+            Linux)
+              chmod +x dist/SCRIPTORIUM-*-linux-x86_64.AppImage
+              xvfb-run -a dist/SCRIPTORIUM-*-linux-x86_64.AppImage --selftest --no-sandbox
+              sudo apt-get install -y ./dist/SCRIPTORIUM-*-linux-amd64.deb
+              xvfb-run -a scriptorium --selftest --no-sandbox ;;
+          esac
+
       - name: Upload installers
         uses: actions/upload-artifact@v4
         with:
