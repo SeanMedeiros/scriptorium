@@ -1,6 +1,7 @@
 {
   "name": "scriptorium-desktop",
   "productName": "SCRIPTORIUM",
+  "desktopName": "scriptorium.desktop",
   "version": "0.2.0",
   "description": "SCRIPTORIUM Desktop — Historical Document Intelligence Platform",
   "author": {
@@ -123,7 +124,6 @@
       "category": "Science",
       "synopsis": "Historical manuscript transcription with Kraken HTR/OCR",
       "maintainer": "Sean Carlos Medeiros Souza <scmedeirossouza@gmail.com>",
-      "desktopName": "scriptorium.desktop",
       "syncDesktopName": true
     }
   }

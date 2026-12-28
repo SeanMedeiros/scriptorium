@@ -67,6 +67,10 @@ flowchart TB
 | Object storage | `app/storage` | Originals, page images, derivatives, export archives |
 | ClamAV | `app/services/malware.py` | Scans every upload before it is stored |
 
+**Desktop edition.** SCRIPTORIUM Desktop runs the same components on one computer: an embedded
+PostgreSQL replaces the database service and also serves as the task broker (instead of Redis),
+ClamAV is not included, and an Electron window shows the interface. See [desktop.md](desktop.md).
+
 **Layer rules.** `app.recognition` is imported only by workers, so the API image does not carry
 PyTorch. `app.registry` talks to Zenodo and the model directory but never imports the web layer.
 `app.storage` is an interface with interchangeable backends. The frontend never reaches the
