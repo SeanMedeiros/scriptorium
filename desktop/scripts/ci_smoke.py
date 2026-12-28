@@ -53,9 +53,8 @@ def main() -> int:
     if rc != 0:
         for log in sorted((data / "logs").glob("*.log")):
             print(f"----- {log.name}\n{log.read_text(errors='replace')[-4000:]}")
-    proc.stdin.close()
     try:
-        out, _ = proc.communicate(timeout=60)
+        out, _ = proc.communicate(timeout=60)  # closes stdin: the launcher stops the services
         print("launcher:", out.strip(), flush=True)
     except subprocess.TimeoutExpired:
         proc.kill()

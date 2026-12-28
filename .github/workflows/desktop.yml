@@ -39,7 +39,7 @@ jobs:
             builder: --win nsis
             selftest: ./dist/win-unpacked/SCRIPTORIUM.exe --selftest
           - name: macOS Apple silicon
-            os: macos-14
+            os: macos-latest
             python: desktop/build/python/bin/python3
             builder: --mac dmg
             selftest: ./dist/mac-arm64/SCRIPTORIUM.app/Contents/MacOS/SCRIPTORIUM --selftest
