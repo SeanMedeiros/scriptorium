@@ -6,6 +6,8 @@ All notable changes to SCRIPTORIUM are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-28
+
 ### Added
 
 * **SCRIPTORIUM Desktop** for Windows, macOS (Apple silicon) and Linux: a single-user installation
@@ -16,10 +18,18 @@ All notable changes to SCRIPTORIUM are documented here. The format follows
 * Settings `SCRIPTORIUM_CELERY_BROKER_URL`, `SCRIPTORIUM_CELERY_RESULT_BACKEND` and
   `SCRIPTORIUM_THROTTLE_BACKEND`, so the platform can run without Redis.
 
+### Changed
+
+* Test accounts and the test institution now use fictitious names and `example.org` addresses
+  (`frontend/e2e`, `backend/tests`), replacing names and domains that resembled real people and
+  institutions. The documentation screenshots were updated to match.
+
 ### Fixed
 
 * Local storage works on Windows (read-only objects are no longer deleted through a hard link).
 * Backups accept Unix-socket database URLs.
+* Package metadata declared the wrong licence (`backend/pyproject.toml`); it now states Apache-2.0,
+  consistent with `LICENSE`. The frontend `package.json` now declares its licence.
 
 ### Documentation
 
@@ -32,17 +42,6 @@ All notable changes to SCRIPTORIUM are documented here. The format follows
 * Development reports gathered under a development record with an index.
 * Screenshots of the application in the README, the guides and a new screenshot tour
   (`docs/screenshots.md`).
-
-### Changed
-
-* Test accounts and the test institution now use fictitious names and `example.org` addresses
-  (`frontend/e2e`, `backend/tests`), replacing names and domains that resembled real people and
-  institutions. The documentation screenshots were updated to match.
-
-### Fixed
-
-* Package metadata declared the wrong licence (`backend/pyproject.toml`); it now states Apache-2.0,
-  consistent with `LICENSE`. The frontend `package.json` now declares its licence.
 
 ## [0.1.0] — 2026-11-19
 
@@ -74,5 +73,6 @@ version DOI [10.5281/zenodo.24371826](https://doi.org/10.5281/zenodo.24371826).
   storage policies and retention, invitations, backup and verified restore, performance
   improvements, security review, deployment documentation, end-to-end acceptance tests.
 
-[Unreleased]: https://github.com/SeanMedeiros/scriptorium/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/SeanMedeiros/scriptorium/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/SeanMedeiros/scriptorium/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/SeanMedeiros/scriptorium/releases/tag/v0.1.0

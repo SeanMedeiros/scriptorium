@@ -130,6 +130,24 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+      - name: Release notes from the changelog
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on' CHANGELOG.md > notes.md
+          cat >> notes.md <<'EOF'
+
+          ## Installers
+
+          | System | File |
+          |---|---|
+          | Windows 10/11 (64-bit) | `SCRIPTORIUM-*-win-x64.exe` |
+          | macOS 13+ on Apple silicon | `SCRIPTORIUM-*-mac-arm64.dmg` |
+          | Linux x86-64 | `SCRIPTORIUM-*-linux-x86_64.AppImage` or `SCRIPTORIUM-*-linux-amd64.deb` |
+
+          The installers are not code-signed yet: see [SCRIPTORIUM Desktop](https://github.com/SeanMedeiros/scriptorium/blob/main/docs/desktop.md#download-and-install) for the one-time confirmation each system asks for. Checksums are in `SHA256SUMS.txt`.
+          EOF
+          cat notes.md
       - uses: actions/download-artifact@v4
         with:
           path: installers
@@ -138,5 +156,7 @@ jobs:
         run: cd installers && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
+          name: SCRIPTORIUM ${{ github.ref_name }}
+          body_path: notes.md
           files: installers/*
           fail_on_unmatched_files: true
