@@ -95,7 +95,9 @@ jobs:
           case "$RUNNER_OS" in
             Windows)
               ./dist/SCRIPTORIUM-*-win-x64.exe //S
-              "$LOCALAPPDATA/Programs/SCRIPTORIUM/SCRIPTORIUM.exe" --selftest ;;
+              EXE=$(ls "$LOCALAPPDATA"/Programs/*/SCRIPTORIUM.exe | head -1)
+              echo "installed: $EXE"
+              "$EXE" --selftest ;;
             macOS)
               hdiutil attach -nobrowse -mountpoint /Volumes/scriptorium dist/SCRIPTORIUM-*-mac-arm64.dmg
               cp -R /Volumes/scriptorium/SCRIPTORIUM.app "$RUNNER_TEMP/"
@@ -103,7 +105,7 @@ jobs:
               "$RUNNER_TEMP/SCRIPTORIUM.app/Contents/MacOS/SCRIPTORIUM" --selftest ;;
             Linux)
               chmod +x dist/SCRIPTORIUM-*-linux-x86_64.AppImage
-              xvfb-run -a dist/SCRIPTORIUM-*-linux-x86_64.AppImage --selftest --no-sandbox
+              APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a dist/SCRIPTORIUM-*-linux-x86_64.AppImage --selftest --no-sandbox
               sudo apt-get install -y ./dist/SCRIPTORIUM-*-linux-amd64.deb
               xvfb-run -a scriptorium --selftest --no-sandbox ;;
           esac
