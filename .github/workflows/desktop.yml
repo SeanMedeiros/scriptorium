@@ -81,6 +81,7 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: |
+          ulimit -n 65536 2>/dev/null || ulimit -n 10240 || true  # macOS defaults to 256 open files
           npm ci --no-audit --no-fund
           npx electron-builder ${{ matrix.builder }} --publish never
 
