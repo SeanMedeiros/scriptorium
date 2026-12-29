@@ -13,6 +13,10 @@ on:
         description: "Attach the installers to this existing release (for example v0.2.0); empty: build only"
         required: false
         default: ""
+      platforms:
+        description: "Comma-separated platforms to build: linux, windows, macos"
+        required: false
+        default: "linux,windows,macos"
   push:
     tags: ["v*"]
   release:
@@ -28,29 +32,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  plan:
+    name: Select platforms
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          PLATFORMS: ${{ inputs.platforms || 'linux,windows,macos' }}
+        shell: python
+        run: |
+          import json, os
+          all_ = {
+              "linux": {"name": "Linux x64", "os": "ubuntu-22.04", "python": "desktop/build/python/bin/python3",
+                        "builder": "--linux AppImage deb",
+                        "selftest": "xvfb-run -a ./dist/linux-unpacked/scriptorium --selftest --no-sandbox"},
+              "windows": {"name": "Windows x64", "os": "windows-latest", "python": "desktop/build/python/python.exe",
+                          "builder": "--win nsis", "selftest": "./dist/win-unpacked/SCRIPTORIUM.exe --selftest"},
+              "macos": {"name": "macOS Apple silicon", "os": "macos-15", "python": "desktop/build/python/bin/python3",
+                        "builder": "--mac dmg",
+                        "selftest": "./dist/mac-arm64/SCRIPTORIUM.app/Contents/MacOS/SCRIPTORIUM --selftest"},
+          }
+          chosen = [all_[p.strip()] for p in os.environ["PLATFORMS"].split(",") if p.strip() in all_]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("matrix=" + json.dumps({"include": chosen}) + "\n")
+
   build:
     name: ${{ matrix.name }}
+    needs: plan
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - name: Linux x64
-            os: ubuntu-22.04
-            python: desktop/build/python/bin/python3
-            builder: --linux AppImage deb
-            selftest: xvfb-run -a ./dist/linux-unpacked/scriptorium --selftest --no-sandbox
-          - name: Windows x64
-            os: windows-latest
-            python: desktop/build/python/python.exe
-            builder: --win nsis
-            selftest: ./dist/win-unpacked/SCRIPTORIUM.exe --selftest
-          - name: macOS Apple silicon
-            os: macos-latest
-            python: desktop/build/python/bin/python3
-            builder: --mac dmg
-            selftest: ./dist/mac-arm64/SCRIPTORIUM.app/Contents/MacOS/SCRIPTORIUM --selftest
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     defaults:
       run:
         shell: bash
@@ -119,6 +134,15 @@ jobs:
               xvfb-run -a scriptorium --selftest --no-sandbox ;;
           esac
 
+      - name: Checksums
+        working-directory: desktop/dist
+        run: |
+          for f in *.exe *.dmg *.AppImage *.deb; do
+            [ -f "$f" ] || continue
+            if command -v sha256sum >/dev/null; then sha256sum "$f" > "$f.sha256"; else shasum -a 256 "$f" > "$f.sha256"; fi
+            cat "$f.sha256"
+          done
+
       - name: Upload installers
         uses: actions/upload-artifact@v4
         with:
@@ -128,13 +152,16 @@ jobs:
             desktop/dist/*.dmg
             desktop/dist/*.AppImage
             desktop/dist/*.deb
+            desktop/dist/*.sha256
           if-no-files-found: error
           compression-level: 0
 
   release:
     name: Attach installers to the release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+    # Attach whatever was built, so one platform waiting for a runner does not hold back the others;
+    # a later manual run with `platforms` adds the missing ones.
+    if: always() && needs.build.result != 'skipped' && (startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '')
     env:
       TAG: ${{ inputs.release_tag || github.ref_name }}
     runs-on: ubuntu-latest
@@ -156,19 +183,20 @@ jobs:
           | macOS 13+ on Apple silicon | `SCRIPTORIUM-*-mac-arm64.dmg` |
           | Linux x86-64 | `SCRIPTORIUM-*-linux-x86_64.AppImage` or `SCRIPTORIUM-*-linux-amd64.deb` |
 
-          The installers are not code-signed yet: see [SCRIPTORIUM Desktop](https://github.com/SeanMedeiros/scriptorium/blob/main/docs/desktop.md#download-and-install) for the one-time confirmation each system asks for. Checksums are in `SHA256SUMS.txt`.
+          The installers are not code-signed yet: see [SCRIPTORIUM Desktop](https://github.com/SeanMedeiros/scriptorium/blob/main/docs/desktop.md#download-and-install) for the one-time confirmation each system asks for. Each installer has a `.sha256` checksum file.
           EOF
           cat notes.md
       - uses: actions/download-artifact@v4
         with:
           path: installers
           merge-multiple: true
-      - name: Checksums
-        run: cd installers && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Anything to attach?
+        run: ls -la installers && ls installers | grep -qvE '\.sha256$'
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG }}
           name: SCRIPTORIUM ${{ env.TAG }}
           body_path: notes.md
           files: installers/*
-          fail_on_unmatched_files: true
+          fail_on_unmatched_files: false
+          overwrite_files: true

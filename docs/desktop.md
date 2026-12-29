@@ -28,7 +28,7 @@ from 0.2.0 onwards:
 
 Intel Macs are not supported: PyTorch, which Kraken needs, no longer publishes builds for them.
 Installers are about 700 MB because they contain Python, PyTorch, Kraken and PostgreSQL. Each
-release lists their SHA-256 checksums in `SHA256SUMS.txt`.
+installer has its SHA-256 checksum in a `.sha256` file next to it.
 
 The installers are **not code-signed** yet, so the operating system warns before the first start.
 
