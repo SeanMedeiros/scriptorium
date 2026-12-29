@@ -84,7 +84,7 @@
         }
       ],
       "category": "public.app-category.education",
-      "identity": "-",
+      "identity": null,
       "hardenedRuntime": false,
       "gatekeeperAssess": false
     },
