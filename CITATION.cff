@@ -9,7 +9,7 @@ abstract: >-
   history, CER/WER evaluation against researcher ground truth, model comparison, fine-tuning,
   and schema-validated exports (TEI, ALTO, PAGE, hOCR).
 authors:
-  - given-names: "Sean Carlos"
+  - given-names: "Sean C."
     family-names: "Medeiros Souza"
     email: scmedeirossouza@gmail.com
     orcid: "https://orcid.org/0009-0001-2853-1140"
