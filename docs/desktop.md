@@ -2,7 +2,7 @@
 
 SCRIPTORIUM Desktop runs the whole platform on one computer for a single researcher. It is the same
 software as the server edition, with the same interface, recognition, editor, evaluation and
-exports, packaged as an ordinary application for Windows, macOS and Linux. It works offline
+exports, packaged as an ordinary application for Windows and Linux. It works offline
 after the recognition models are installed, and nothing needs to be configured.
 
 | | Desktop | Server (Docker Compose) |
@@ -23,31 +23,21 @@ from 0.2.0 onwards:
 | System | File | Requirements |
 |---|---|---|
 | Windows 10 and 11 (64-bit) | `SCRIPTORIUM-<version>-win-x64.exe` | 8 GB RAM, 4 GB free disk |
-| macOS 13 or later, Apple silicon (M1 and later) | `SCRIPTORIUM-<version>-mac-arm64.dmg` | 8 GB RAM, 4 GB free disk |
 | Linux x86-64 (Ubuntu 22.04 or later, Debian 12, Fedora 38…) | `SCRIPTORIUM-<version>-linux-x86_64.AppImage` or `…-linux-amd64.deb` | 8 GB RAM, 4 GB free disk |
 
-Intel Macs are not supported: PyTorch, which Kraken needs, no longer publishes builds for them.
+**macOS is not supported** by the desktop edition: its installer could not yet be built and tested
+reliably. On a Mac, the [server edition](deployment.md) can be run with Docker Desktop (not
+tested on macOS).
 Installers are about 700 MB because they contain Python, PyTorch, Kraken and PostgreSQL. Each
 installer has its SHA-256 checksum in a `.sha256` file next to it.
 
-The installers are **not code-signed** yet, so the operating system warns before the first start.
+The installers are **not code-signed** yet, so Windows warns before the first start.
 
 ### Windows
 
 Run the `.exe`. If SmartScreen shows *Windows protected your PC*, choose **More info → Run anyway**.
 The installer asks for an installation folder (no administrator rights needed) and creates Start
 menu and desktop shortcuts.
-
-### macOS
-
-Open the `.dmg` and drag **SCRIPTORIUM** to **Applications**. Because the app is not notarised by
-Apple, macOS reports it as coming from an unidentified developer (or as damaged). Allow it once:
-
-1. Open **Terminal** and run: `xattr -dr com.apple.quarantine /Applications/SCRIPTORIUM.app`
-2. Open SCRIPTORIUM from Applications.
-
-Alternatively, try to open it once, then go to **System Settings → Privacy & Security** and choose
-**Open Anyway**.
 
 ### Linux
 
@@ -81,7 +71,6 @@ folder:
 | System | Default data folder |
 |---|---|
 | Windows | `%LOCALAPPDATA%\SCRIPTORIUM\data` |
-| macOS | `~/Library/Application Support/SCRIPTORIUM/data` |
 | Linux | `~/.local/share/scriptorium` |
 
 *File → Open Data Folder* opens it. *File → Change Data Folder…* uses another folder (for example
@@ -158,8 +147,8 @@ flowchart LR
 
 ## Building the installers
 
-The [desktop workflow](../.github/workflows/desktop.yml) builds the installers on GitHub's Windows,
-macOS and Linux runners. On each system it prepares the runtime, runs an end-to-end test against it
+The [desktop workflow](../.github/workflows/desktop.yml) builds the installers on GitHub's Windows
+and Linux runners. On each system it prepares the runtime, runs an end-to-end test against it
 (account creation, TraPrInq download from Zenodo, real Kraken recognition, TEI and PAGE export),
 packages the installers and starts the packaged application in self-test mode. Pushing a `v*` tag
 attaches the installers to the release.
@@ -179,8 +168,8 @@ the end-to-end test against the prepared runtime (use `desktop\build\python\pyth
 
 ## Limitations
 
-* No code signing yet: see the installation notes above for the one-time permission each system
-  asks for.
+* No code signing yet: see the installation notes above for the one-time confirmation on Windows.
+* No macOS version.
 * No automatic updates: download the new installer from the releases page. The data folder is
   kept and migrated at the next start.
 * No malware scanning: only open files you trust.

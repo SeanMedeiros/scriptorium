@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/logo.svg" alt="SCRIPTORIUM logo" width="112">
+
 # SCRIPTORIUM
 
 **Historical Document Intelligence Platform**
@@ -102,7 +104,7 @@ See [Recognition models](docs/models.md).
 
 ### SCRIPTORIUM Desktop (one researcher, one computer)
 
-Download the installer for **Windows**, **macOS (Apple silicon)** or **Linux** from the
+Download the installer for **Windows** or **Linux** from the
 [releases page](https://github.com/SeanMedeiros/scriptorium/releases), install it and start
 SCRIPTORIUM. Everything runs on your computer, offline once a model is installed: no server, Docker
 or configuration. See [SCRIPTORIUM Desktop](docs/desktop.md).
@@ -167,7 +169,7 @@ Details and design decisions: [Architecture](docs/architecture.md).
 
 ## Project status
 
-SCRIPTORIUM **0.2.0** adds the desktop edition for Windows, macOS and Linux to the server platform
+SCRIPTORIUM **0.2.0** adds the desktop edition for Windows and Linux to the server platform
 released in 0.1.0. The full workflow (upload → segmentation and recognition → correction →
 evaluation → export) is covered by automated backend, frontend and browser end-to-end tests run
 against real PostgreSQL, Redis, Celery, ClamAV and Kraken with the TraPrInq and CATMuS models. The
@@ -181,8 +183,8 @@ Known limitations:
   (see the [pre-production checklist](docs/deployment.md#6-pre-production-checklist)).
 * GPU execution is supported by configuration but has not been tested.
 * Single sign-on (SAML/OIDC) is not yet available.
-* The desktop installers are not code-signed yet; Windows and macOS ask for confirmation at the
-  first start ([details](docs/desktop.md#download-and-install)).
+* The desktop edition is not available for macOS. The desktop installers are not code-signed yet;
+  Windows asks for confirmation at the first start ([details](docs/desktop.md#download-and-install)).
 
 Changes between versions are listed in the [changelog](CHANGELOG.md). The development record, with
 the test evidence for every milestone, is in [docs/reports](docs/reports/README.md).
