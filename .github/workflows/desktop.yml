@@ -1,6 +1,8 @@
 name: Desktop installers
 
-# Builds SCRIPTORIUM Desktop for Windows, macOS (Apple silicon) and Linux. Each runner prepares the
+# Builds SCRIPTORIUM Desktop for Windows and Linux. (A macOS build exists in the matrix below but is
+# not published: it could not be built reliably; select it explicitly only to experiment.)
+# Each runner prepares the
 # bundled runtime, runs a real end-to-end smoke test on it (embedded PostgreSQL, TraPrInq downloaded
 # from Zenodo, Kraken recognition, TEI/PAGE export), packages the installers and starts the packaged
 # app in self-test mode. Tagged releases (v*) get the installers attached, including releases
@@ -14,9 +16,9 @@ on:
         required: false
         default: ""
       platforms:
-        description: "Comma-separated platforms to build: linux, windows, macos"
+        description: "Comma-separated platforms to build: linux, windows (macos: experimental, not published)"
         required: false
-        default: "linux,windows,macos"
+        default: "linux,windows"
   push:
     tags: ["v*"]
   release:
@@ -40,7 +42,7 @@ jobs:
     steps:
       - id: m
         env:
-          PLATFORMS: ${{ inputs.platforms || 'linux,windows,macos' }}
+          PLATFORMS: ${{ inputs.platforms || 'linux,windows' }}
         shell: python
         run: |
           import json, os
@@ -180,16 +182,17 @@ jobs:
           | System | File |
           |---|---|
           | Windows 10/11 (64-bit) | `SCRIPTORIUM-*-win-x64.exe` |
-          | macOS 13+ on Apple silicon | `SCRIPTORIUM-*-mac-arm64.dmg` |
           | Linux x86-64 | `SCRIPTORIUM-*-linux-x86_64.AppImage` or `SCRIPTORIUM-*-linux-amd64.deb` |
 
-          The installers are not code-signed yet: see [SCRIPTORIUM Desktop](https://github.com/SeanMedeiros/scriptorium/blob/main/docs/desktop.md#download-and-install) for the one-time confirmation each system asks for. Each installer has a `.sha256` checksum file.
+          There is no macOS version. The installers are not code-signed yet: see [SCRIPTORIUM Desktop](https://github.com/SeanMedeiros/scriptorium/blob/main/docs/desktop.md#download-and-install) for the one-time confirmation Windows asks for. Each installer has a `.sha256` checksum file.
           EOF
           cat notes.md
       - uses: actions/download-artifact@v4
         with:
           path: installers
           merge-multiple: true
+      - name: Keep only published platforms
+        run: rm -f installers/*.dmg installers/*.dmg.sha256
       - name: Anything to attach?
         run: ls -la installers && ls installers | grep -qvE '\.sha256$'
       - uses: softprops/action-gh-release@v2

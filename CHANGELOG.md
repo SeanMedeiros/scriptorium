@@ -10,7 +10,7 @@ All notable changes to SCRIPTORIUM are documented here. The format follows
 
 ### Added
 
-* **SCRIPTORIUM Desktop** for Windows, macOS (Apple silicon) and Linux: a single-user installation
+* **SCRIPTORIUM Desktop** for Windows and Linux: a single-user installation
   that runs the whole platform on one computer, offline once models are installed, with an
   embedded PostgreSQL 16, Celery on PostgreSQL, Kraken and an Electron window. Installers are built
   and tested on each system by the `desktop` workflow and attached to releases
